@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -160,8 +161,8 @@ class OverlayCustomizationViewModel @Inject constructor(
         }.launchIn(viewModelScope)
 
         settingsRepository.overlayEdgeSnapEnabled
-            .collect { enabled -> _uiState.update { it.copy(edgeSnapEnabled = enabled) } }
-            .let { }
+            .onEach { enabled -> _uiState.update { it.copy(edgeSnapEnabled = enabled) } }
+            .launchIn(viewModelScope)
     }
 
     fun onEvent(event: OverlayCustomizationUiEvent) {
