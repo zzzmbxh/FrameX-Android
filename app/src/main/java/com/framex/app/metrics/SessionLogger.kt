@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import androidx.compose.runtime.Immutable
 import androidx.core.content.FileProvider
+import com.framex.app.R
 import com.framex.app.device.DeviceDiagnosticManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
@@ -34,16 +35,16 @@ import javax.inject.Singleton
  */
 enum class RecordableMetric(
     val id: String,
-    val label: String,
+    val labelRes: Int,
     val engineModules: Set<String>
 ) {
-    FPS("fps", "FPS & Stability", setOf("fps")),
-    FRAME_TIME("frame_time", "Frame Time (ms)", setOf("fps")),
-    TEMPERATURES("temperatures", "Temperatures (°C)", setOf("thermal", "temp")),
-    CPU_USAGE("cpu_usage", "CPU Usage (%)", setOf("cpu", "cpu_cluster")),
-    CPU_FREQUENCY("cpu_frequency", "CPU Frequency (MHz)", setOf("cpu", "cpu_cluster")),
-    POWER("power", "Power (W) & Battery %", setOf("power", "battery_level", "temp")),
-    RAM("ram", "RAM Usage (GB)", setOf("ram"));
+    FPS("fps", R.string.metric_fps_stability, setOf("fps")),
+    FRAME_TIME("frame_time", R.string.metric_frame_time, setOf("fps")),
+    TEMPERATURES("temperatures", R.string.metric_temperatures, setOf("thermal", "temp")),
+    CPU_USAGE("cpu_usage", R.string.metric_cpu_usage, setOf("cpu", "cpu_cluster")),
+    CPU_FREQUENCY("cpu_frequency", R.string.metric_cpu_frequency, setOf("cpu", "cpu_cluster")),
+    POWER("power", R.string.metric_power_battery, setOf("power", "battery_level", "temp")),
+    RAM("ram", R.string.metric_ram_usage, setOf("ram"));
 
     companion object {
         val DEFAULT_SET: Set<RecordableMetric> = entries.toSet()
