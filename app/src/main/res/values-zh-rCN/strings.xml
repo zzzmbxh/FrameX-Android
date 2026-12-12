@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_notif_action_hide_temporarily">临时隐藏悬浮窗</string>
+    <string name="overlay_notif_action_restore">恢复悬浮窗</string>
+    <string name="overlay_edge_snap_title">边缘吸附</string>
+    <string name="overlay_edge_snap_summary">拖动结束后自动吸附到最近的屏幕边缘</string>
+    <string name="overlay_position_title">悬浮窗位置</string>
+    <string name="overlay_position_top_left">左上角</string>
+    <string name="overlay_position_top_right">右上角</string>
+    <string name="overlay_position_bottom_left">左下角</string>
+    <string name="overlay_position_bottom_right">右下角</string>
+    <string name="overlay_position_reset">恢复默认位置</string>
+    <string name="overlay_interaction_section_title">交互与智能</string>
+</resources>
