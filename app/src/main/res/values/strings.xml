@@ -375,4 +375,24 @@
     <string name="overlay_position_bottom_right">Bottom right</string>
     <string name="overlay_position_reset">Restore default position</string>
     <string name="overlay_interaction_section_title">Interaction &amp; smart controls</string>
+    <!-- Localized safety, update and signature dialogs -->
+    <string name="deep_freeze_title">App Freezing Safeguards</string>
+    <string name="deep_freeze_safe_mode_title">Safe Mode Active by Default</string>
+    <string name="deep_freeze_description">To safeguard your device, Gaming Mode only freezes 3rd-party user apps by default. Google system apps (YouTube, Chrome, Gmail) and OEM daemons remain untouched.\n\nYou can enable Deep Freeze anytime to also suspend Google and OEM packages for maximum RAM headroom.</string>
+    <string name="deep_freeze_note">💡 Note: You can customize individual optimization commands under Settings &gt; Execution Center.</string>
+    <string name="deep_freeze_keep_safe">Keep Safe</string>
+    <string name="deep_freeze_enable">Deep Freeze</string>
+    <string name="signature_conflict_title">Signature Conflict</string>
+    <string name="signature_conflict_subtitle">Explanation &amp; Next Steps</string>
+    <string name="signature_conflict_fallback">You are running a Debug build of FrameX. Official updates are signed with our Production certificate.</string>
+    <string name="signature_conflict_warning">Android security requires a one-time uninstall of the Debug build. Tapping below will save the Release APK to your Downloads folder and trigger uninstall.</string>
+    <string name="signature_conflict_uninstall">Uninstall Debug &amp; Save APK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="update_dialog_title">New Update Ready</string>
+    <string name="update_release_notes">Release Notes</string>
+    <string name="update_downloading">Downloading APK...</string>
+    <string name="update_verifying">Verifying APK integrity...</string>
+    <string name="update_cancel_download">Cancel Download</string>
+    <string name="update_download_install">Download &amp; Install</string>
+    <string name="update_remind_later">Remind Me Later</string>
 </resources>
