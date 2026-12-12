@@ -372,4 +372,5 @@
     <string name="overlay_position_bottom_left">Bottom left</string>
     <string name="overlay_position_bottom_right">Bottom right</string>
     <string name="overlay_position_reset">Restore default position</string>
+    <string name="overlay_interaction_section_title">Interaction &amp; smart controls</string>
 </resources>
