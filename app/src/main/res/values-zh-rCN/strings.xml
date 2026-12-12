@@ -386,4 +386,11 @@
     <string name="legal_terms_oem_body">厂商级覆盖设置会经过针对品牌的诊断检查，以避免在敏感硬件配置上应用未经验证的设置。</string>
     <string name="legal_close">关闭</string>
     <string name="legal_view_web">查看网页</string>
+    <!-- Game configuration and update errors -->
+    <string name="game_config_title">游戏配置</string>
+    <string name="game_config_boost_ram">启动时释放内存</string>
+    <string name="game_config_boost_ram_desc">强制停止后台活动应用</string>
+    <string name="game_config_boost">立即优化</string>
+    <string name="action_close">关闭</string>
+    <string name="update_download_failed">下载失败：%1$s</string>
 </resources>
