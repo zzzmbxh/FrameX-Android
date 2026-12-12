@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -134,6 +135,17 @@ fun OverlayPreviewContent(
 
     val bgBase = BackgroundOption.fromIndex(bgColorIndex).color
     val effectiveBg = if (bgBase == Color.Transparent) Color.Transparent else bgBase.copy(alpha = opacity)
+    // A restrained cool highlight gives the overlay a glass-like surface without runtime blur.
+    val glassBackground = Brush.verticalGradient(
+        colors = if (bgBase == Color.Transparent) {
+            listOf(Color(0xFF77D9FF).copy(alpha = 0.07f), Color.Transparent)
+        } else {
+            listOf(
+                effectiveBg.copy(red = (effectiveBg.red * 0.82f + 0.18f).coerceIn(0f, 1f), green = (effectiveBg.green * 0.88f + 0.12f).coerceIn(0f, 1f), blue = (effectiveBg.blue * 0.90f + 0.10f).coerceIn(0f, 1f)),
+                effectiveBg
+            )
+        }
+    )
 
     val borderStyle = BorderStyleOption.fromIndex(borderColorIndex)
 
@@ -153,7 +165,7 @@ fun OverlayPreviewContent(
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(OVERLAY_CORNER_RADIUS))
-            .background(effectiveBg)
+            .background(glassBackground)
             .overlayBorder(borderStyle, accentColor)
             .padding(if (mode == "Minimal") (4 * textScale).dp else (8 * textScale).dp)
     ) {
