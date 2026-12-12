@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,7 +53,8 @@ private data class MetricRenderItem(
     val shortLabel: String,
     val displayValue: String,
     val icon: ImageVector,
-    val showIcon: Boolean
+    val showIcon: Boolean,
+    val valueColor: Color
 )
 
 private const val MINIMAL_SINGLE_ROW_MAX_ITEMS = 4
@@ -128,7 +130,8 @@ fun OverlayPreviewContent(
                     shortLabel = info.overlayShortLabel,
                     displayValue = displayValue,
                     icon = icon,
-                    showIcon = showIcon
+                    showIcon = showIcon,
+                    valueColor = metricStatusColor(id.storageKey, metricsState)
                 )
             }
     }
@@ -139,26 +142,21 @@ fun OverlayPreviewContent(
 
     val bgBase = BackgroundOption.fromIndex(bgColorIndex).color
     val effectiveBg = if (bgBase == Color.Transparent) Color.Transparent else bgBase.copy(alpha = opacity)
-    // A restrained cool highlight gives the overlay a glass-like surface without runtime blur.
-    val glassBackground = Brush.verticalGradient(
-        colors = if (bgBase == Color.Transparent) {
-            listOf(Color(0xFF77D9FF).copy(alpha = 0.07f), Color.Transparent)
-        } else {
-            listOf(
-                effectiveBg.copy(red = (effectiveBg.red * 0.82f + 0.18f).coerceIn(0f, 1f), green = (effectiveBg.green * 0.88f + 0.12f).coerceIn(0f, 1f), blue = (effectiveBg.blue * 0.90f + 0.10f).coerceIn(0f, 1f)),
-                effectiveBg
-            )
-        }
+    // System backdrop blur is supplied by WindowManager where supported.
+    // Layered gradients preserve contrast when the OS disables cross-window blur.
+    val glassBackground = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFFB8E8FF).copy(alpha = 0.22f * opacity.coerceIn(0.35f, 1f)),
+            Color(0xFF33465F).copy(alpha = 0.88f * opacity.coerceIn(0.35f, 1f)),
+            Color(0xFF101827).copy(alpha = 0.94f * opacity.coerceIn(0.35f, 1f))
+        )
+    )
+    val glassHighlight = Brush.verticalGradient(
+        colors = listOf(Color.White.copy(alpha = 0.12f), Color.Transparent, Color.Black.copy(alpha = 0.10f))
     )
 
-    val borderStyle = BorderStyleOption.fromIndex(borderColorIndex)
-
     val currentFps = metricsState?.fps ?: 60
-    val autoFpsColor = when {
-        currentFps >= 60 -> Color(0xFF22C55E)
-        currentFps >= 30 -> Color(0xFFFBBF24)
-        else -> Color(0xFFEF4444)
-    }
+    val autoFpsColor = metricStatusColor("fps", metricsState)
     val textValueColor = when (textColorIndex) {
         1 -> accentColor
         2 -> Color(0xFFCBD5E1)
@@ -168,10 +166,11 @@ fun OverlayPreviewContent(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(OVERLAY_CORNER_RADIUS))
+            .shadow(18.dp, RoundedCornerShape(18.dp), clip = false)
+            .clip(RoundedCornerShape(18.dp))
             .background(glassBackground)
-            .overlayBorder(borderStyle, accentColor)
-            .padding(if (isCollapsed || mode == "Minimal") (4 * textScale).dp else (8 * textScale).dp)
+            .background(glassHighlight)
+            .padding(if (isCollapsed || mode == "Minimal") (6 * textScale).dp else (10 * textScale).dp)
     ) {
         if (isCollapsed) {
             Text(
@@ -208,7 +207,7 @@ fun OverlayPreviewContent(
                                 }
                                 Text(
                                     text = item.shortLabel,
-                                    color = Color.Gray,
+                                    color = Color(0xFFD5DFEA),
                                     fontSize = (10 * textScale).sp,
                                     fontFamily = fontFamily,
                                     maxLines = 1,
@@ -302,7 +301,7 @@ fun OverlayPreviewContent(
 private fun EmptyModulesText(textScale: Float, fontFamily: FontFamily?) {
     Text(
         text = stringResource(R.string.overlay_no_modules),
-        color = Color.Gray,
+        color = Color(0xFFD5DFEA),
         fontFamily = fontFamily,
         fontSize = (12 * textScale).sp,
         maxLines = 1,
@@ -330,7 +329,7 @@ private fun MinimalMetricItem(
         }
         Text(
             text = item.displayValue,
-            color = textValueColor,
+            color = if (textValueColor == Color(0xFF22C55E) || textValueColor == Color(0xFFFBBF24) || textValueColor == Color(0xFFEF4444)) item.valueColor else textValueColor,
             fontFamily = fontFamily,
             fontSize = (14 * textScale).sp,
             maxLines = 1,
@@ -362,7 +361,7 @@ private fun CompactMetricItem(
             }
             Text(
                 text = item.shortLabel,
-                color = Color.Gray,
+                color = Color(0xFFD5DFEA),
                 fontFamily = fontFamily,
                 fontSize = (10 * textScale).sp,
                 fontWeight = FontWeight.Bold,
@@ -381,5 +380,27 @@ private fun CompactMetricItem(
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
         )
+    }
+}
+
+
+/** Threshold-based accent colours; unknown/unavailable readings remain neutral. */
+private fun metricStatusColor(key: String, state: MetricsState?): Color {
+    if (state == null) return Color(0xFFEAF2FF)
+    val green = Color(0xFF55E6A5)
+    val amber = Color(0xFFFFC857)
+    val red = Color(0xFFFF647C)
+    return when (key) {
+        "fps" -> when { state.fps <= 0 -> Color(0xFFEAF2FF); state.fps >= 55 -> green; state.fps >= 30 -> amber; else -> red }
+        "cpu" -> when { (state.cpuPercentage ?: 0) >= 95 -> red; (state.cpuPercentage ?: 0) >= 80 -> amber; else -> green }
+        "ram" -> {
+            val used = if (state.ramTotalGb > 0f) state.ramUsedGb / state.ramTotalGb else 0f
+            when { used >= 0.90f -> red; used >= 0.78f -> amber; else -> green }
+        }
+        "temp" -> when { state.batteryTempC >= 48f -> red; state.batteryTempC >= 42f -> amber; state.batteryTempC > 0f -> green; else -> Color(0xFFEAF2FF) }
+        "thermal" -> when { state.isThrottling || state.thermalStatus >= 3 -> red; state.thermalStatus >= 1 -> amber; else -> green }
+        "ping" -> when { state.pingMs >= 180 -> red; state.pingMs >= 90 -> amber; else -> green }
+        "battery_level" -> when { state.batteryLevel in 0..15 -> red; state.batteryLevel in 16..30 -> amber; state.batteryLevel > 30 -> green; else -> Color(0xFFEAF2FF) }
+        else -> Color(0xFFEAF2FF)
     }
 }
