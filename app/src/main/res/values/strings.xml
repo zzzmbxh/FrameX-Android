@@ -417,4 +417,11 @@
     <string name="legal_terms_oem_body">Vendor overrides are selectively guarded by brand diagnostics to prevent unverified overrides on sensitive hardware configurations.</string>
     <string name="legal_close">Close</string>
     <string name="legal_view_web">View Web</string>
+    <!-- Game configuration and update errors -->
+    <string name="game_config_title">GAME CONFIGURATION</string>
+    <string name="game_config_boost_ram">Boost RAM on Launch</string>
+    <string name="game_config_boost_ram_desc">Force-stop background activities</string>
+    <string name="game_config_boost">BOOST</string>
+    <string name="action_close">Close</string>
+    <string name="update_download_failed">Download failed: %1$s</string>
 </resources>
