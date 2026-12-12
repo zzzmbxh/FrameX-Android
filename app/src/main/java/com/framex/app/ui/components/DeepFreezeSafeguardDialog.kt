@@ -1,5 +1,7 @@
 package com.framex.app.ui.components
 
+import com.framex.app.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
