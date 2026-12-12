@@ -71,6 +71,12 @@ fun OverlayCustomizationScreen(
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
 
+            Text(
+                text = stringResource(R.string.overlay_interaction_section_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
+            )
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
