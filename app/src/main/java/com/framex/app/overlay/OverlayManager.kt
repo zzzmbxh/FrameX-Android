@@ -45,7 +45,6 @@ import com.framex.app.metrics.metricValueFor
 import com.framex.app.metrics.resolveMetricModuleOrder
 import com.framex.app.ui.theme.FrameXTheme
 import com.framex.app.gaming.LogStatus
-import com.framex.app.gaming.GamingModeEngine
 import com.framex.app.gaming.SystemAuditLogRepository
 import com.framex.app.utils.FrameXLog
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -70,9 +69,6 @@ class OverlayManager @Inject constructor(
     private var dragAccumulatorY = 0f
     private val _isOverlayCollapsed = MutableStateFlow(false)
 
-    // Single source of truth for "is the overlay currently drawn on screen", independent of
-    // whether OverlayService/its foreground notification is alive. The notification action
-    // receiver observes this to decide which action set to render (Start vs Stop).
     private val _isOverlayVisible = MutableStateFlow(false)
     val isOverlayVisible: StateFlow<Boolean> = _isOverlayVisible.asStateFlow()
     private val _isTemporarilyHidden = MutableStateFlow(false)
@@ -167,7 +163,6 @@ class OverlayManager @Inject constructor(
                             dragAccumulatorX = 0f
                             dragAccumulatorY = 0f
                             windowParams?.let { p ->
-                                // Snap to the nearest horizontal edge after the user finishes dragging.
                                 val screenSize = getScreenSize()
                                 val viewWidth = composeView?.width ?: 0
                                 if (viewWidth > 0 && settingsRepository.overlayEdgeSnapEnabled.value) {
@@ -188,8 +183,6 @@ class OverlayManager @Inject constructor(
                             }
                         },
                         onModeToggle = {
-                            // Long-press the overlay to cycle Compact → Minimal → Expanded → Compact
-                            // without leaving the game.
                             val modes = listOf("Compact", "Minimal", "Expanded")
                             val current = settingsRepository.overlayMode.value
                             val next = modes[(modes.indexOf(current) + 1) % modes.size]
@@ -208,8 +201,6 @@ class OverlayManager @Inject constructor(
         composeView?.setViewTreeLifecycleOwner(lifecycleOwner)
         composeView?.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
         composeView?.setViewTreeViewModelStoreOwner(lifecycleOwner)
-        // Explicitly transparent so the window's RGBA_8888 pixel format can show through.
-        // Without this, the View default background can block alpha compositing on some ROMs.
         composeView?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         
         composeView?.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
@@ -276,7 +267,6 @@ class OverlayManager @Inject constructor(
         }
     }
 
-
     /**
      * Temporarily removes only the WindowManager view. The ComposeView, service, metrics
      * collection and sampling wake lock remain alive so restoring does not restart a session.
@@ -314,7 +304,6 @@ class OverlayManager @Inject constructor(
 
     fun hideOverlay() {
         composeView?.let {
-            // A temporarily hidden view is already detached from WindowManager.
             if (!_isTemporarilyHidden.value) {
                 try {
                     windowManager.removeView(it)
@@ -335,7 +324,6 @@ class OverlayManager @Inject constructor(
         auditLogRepository.addLog("Overlay: Hidden", "Overlay removed from WindowManager", LogStatus.INFO)
         metricsEngine.resetSessionTimer()
     }
-
 
     /** Moves the live overlay to a screen corner and persists the current orientation position. */
     fun moveToCorner(corner: String) {
