@@ -165,7 +165,7 @@ fun UpdateDialog(
                     }
                     is DownloadState.Failed -> {
                         Text(
-                            text = "Download failed: ${downloadState.error}",
+                            text = stringResource(R.string.update_download_failed, downloadState.error),
                             fontSize = 12.sp,
                             color = Color(0xFFEF4444)
                         )
