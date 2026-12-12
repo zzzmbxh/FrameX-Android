@@ -24,19 +24,25 @@ import com.framex.app.R
  */
 object OverlayNotificationBuilder {
 
-    fun build(context: Context, isOverlayVisible: Boolean): Notification {
+    fun build(context: Context, isOverlayVisible: Boolean, isTemporarilyHidden: Boolean = false): Notification {
         val contentIntent = pendingActivityIntent(context)
 
-        val primaryAction = if (isOverlayVisible) {
-            action(
+        val primaryAction = when {
+            isOverlayVisible -> action(
                 context = context,
-                icon = R.drawable.ic_action_stop,
-                label = context.getString(R.string.overlay_notif_action_stop),
-                broadcastAction = OverlayNotificationActionReceiver.ACTION_STOP_OVERLAY,
+                icon = R.drawable.ic_action_close,
+                label = context.getString(R.string.overlay_notif_action_hide_temporarily),
+                broadcastAction = OverlayNotificationActionReceiver.ACTION_TEMP_HIDE_OVERLAY,
                 requestCode = REQUEST_CODE_PRIMARY
             )
-        } else {
-            action(
+            isTemporarilyHidden -> action(
+                context = context,
+                icon = R.drawable.ic_action_play,
+                label = context.getString(R.string.overlay_notif_action_restore),
+                broadcastAction = OverlayNotificationActionReceiver.ACTION_RESTORE_OVERLAY,
+                requestCode = REQUEST_CODE_PRIMARY
+            )
+            else -> action(
                 context = context,
                 icon = R.drawable.ic_action_play,
                 label = context.getString(R.string.overlay_notif_action_start),
@@ -63,7 +69,7 @@ object OverlayNotificationBuilder {
             )
         }
 
-        val title = if (isOverlayVisible) {
+        val title = if (isOverlayVisible || isTemporarilyHidden) {
             context.getString(R.string.overlay_notif_title_active)
         } else {
             context.getString(R.string.overlay_notif_title_stopped)
