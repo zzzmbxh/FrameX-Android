@@ -111,8 +111,8 @@ class OverlayManager @Inject constructor(
                             delay(if (isCollapsed) 500L else 150L)
                         }
                     }
-                    val isGamingModeActive by settingsRepository.isGamingModeActiveFlow.collectAsStateWithLifecycle()
-                    val displayedModules = if (isGamingModeActive) setOf("fps", "cpu", "temp") else enabledModules
+                    // Keep the user's selected telemetry modules visible in every game mode.
+                    val displayedModules = enabledModules
                     OverlayContent(
                         mode = mode,
                         enabledModules = displayedModules,
@@ -157,19 +157,7 @@ class OverlayManager @Inject constructor(
                             dragAccumulatorX = 0f
                             dragAccumulatorY = 0f
                             windowParams?.let { p ->
-                                val screenSize = getScreenSize()
-                                val viewWidth = composeView?.width ?: 0
-                                if (viewWidth > 0 && settingsRepository.overlayEdgeSnapEnabled.value) {
-                                    val rightEdgeX = (screenSize.x - viewWidth).coerceAtLeast(0)
-                                    p.x = if (p.x + viewWidth / 2 < screenSize.x / 2) 0 else rightEdgeX
-                                    composeView?.let { view ->
-                                        try {
-                                            windowManager.updateViewLayout(view, p)
-                                        } catch (e: Exception) {
-                                            FrameXLog.e("Failed to snap overlay to screen edge", e)
-                                        }
-                                    }
-                                }
+                                // Free positioning: persist exactly where the user released the HUD.
                                 val currentOrientation = context.resources.configuration.orientation
                                 val isCurrentLandscape = currentOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
                                 settingsRepository.setOverlayPosition(isCurrentLandscape, p.x, p.y)
@@ -465,7 +453,10 @@ fun OverlayContent(
         modifier = Modifier
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onTap = { onToggleCollapse() },
+                    onTap = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggleCollapse()
+                    },
                     onLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         onModeToggle()
