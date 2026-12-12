@@ -364,4 +364,4 @@
     <string name="cd_gauge_summary">%1$s gauge, current %2$s</string>
 
     <!-- Additional Service & Performance Toast Strings -->
-</resources>
+    <string name="overlay_notif_action_hide_temporarily">Hide temporarily</string>\n    <string name="overlay_notif_action_restore">Restore overlay</string>\n</resources>
