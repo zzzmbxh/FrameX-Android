@@ -366,4 +366,10 @@
     <!-- Additional Service & Performance Toast Strings -->
     <string name="overlay_notif_action_hide_temporarily">Hide temporarily</string>\n    <string name="overlay_notif_action_restore">Restore overlay</string>\n    <string name="overlay_edge_snap_title">Edge snapping</string>
     <string name="overlay_edge_snap_summary">Snap the overlay to the nearest screen edge after dragging</string>
+    <string name="overlay_position_title">Overlay position</string>
+    <string name="overlay_position_top_left">Top left</string>
+    <string name="overlay_position_top_right">Top right</string>
+    <string name="overlay_position_bottom_left">Bottom left</string>
+    <string name="overlay_position_bottom_right">Bottom right</string>
+    <string name="overlay_position_reset">Restore default position</string>
 </resources>
