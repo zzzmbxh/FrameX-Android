@@ -71,6 +71,33 @@ fun OverlayCustomizationScreen(
                 modifier = Modifier.padding(horizontal = 24.dp)
             )
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.overlay_edge_snap_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.overlay_edge_snap_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Switch(
+                    checked = uiState.edgeSnapEnabled,
+                    onCheckedChange = { onEvent(OverlayCustomizationUiEvent.ToggleEdgeSnap(it)) }
+                )
+            }
+
             Spacer(modifier = Modifier.height(18.dp))
 
             // Live Preview Card
