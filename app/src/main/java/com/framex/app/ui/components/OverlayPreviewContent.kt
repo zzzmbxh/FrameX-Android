@@ -109,7 +109,8 @@ fun OverlayPreviewContent(
         enabledModules,
         metricsState,
         cpuHotWarningEnabled,
-        enabledModuleIcons
+        enabledModuleIcons,
+        isCollapsed
     ) {
         resolveMetricModuleOrder(moduleOrder)
             .filter { enabledModules.contains(it.storageKey) && (!isCollapsed || it.storageKey == "fps") }
