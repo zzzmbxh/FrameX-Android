@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
@@ -50,6 +51,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 import javax.inject.Singleton
 @Singleton
@@ -105,7 +107,16 @@ class OverlayManager @Inject constructor(
                     val bgColorIndex by settingsRepository.overlayBgColorIndex.collectAsStateWithLifecycle()
                     val borderColorIndex by settingsRepository.overlayBorderColorIndex.collectAsStateWithLifecycle()
                     val textColorIndex by settingsRepository.overlayTextColorIndex.collectAsStateWithLifecycle()
-                    val metricsState by metricsEngine.metricsState.collectAsStateWithLifecycle()
+                    // Keep sampling untouched in MetricsEngine; throttle only the overlay's UI rendering.
+                    val metricsState by produceState(
+                        initialValue = metricsEngine.metricsState.value,
+                        isCollapsed
+                    ) {
+                        while (true) {
+                            value = metricsEngine.metricsState.value
+                            delay(if (isCollapsed) 500L else 150L)
+                        }
+                    }
                     val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
                     val isGamingModeActive by settingsRepository.isGamingModeActiveFlow.collectAsStateWithLifecycle()
                     val displayedModules = if (isGamingModeActive) enabledModules.intersect(setOf("fps", "cpu", "temp")) else enabledModules
@@ -340,8 +351,8 @@ class OverlayManager @Inject constructor(
         val params = windowParams ?: return
         val view = composeView ?: return
         val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val x = if (landscape) 40 else 20
-        val y = if (landscape) 40 else 100
+        val x = DEFAULT_OVERLAY_POSITION_X
+        val y = DEFAULT_OVERLAY_POSITION_Y
         val screen = getScreenSize()
         val width = view.width.takeIf { it > 0 } ?: 1
         val height = view.height.takeIf { it > 0 } ?: 1
@@ -377,11 +388,13 @@ class OverlayManager @Inject constructor(
             windowParams?.let { params ->
                 params.x = targetX
                 params.y = targetY
-                composeView?.let { view ->
-                    try {
-                        windowManager.updateViewLayout(view, params)
-                    } catch (e: Exception) {
-                        com.framex.app.utils.FrameXLog.e("Failed to update window layout on orientation change", e)
+                if (!_isTemporarilyHidden.value) {
+                    composeView?.let { view ->
+                        try {
+                            windowManager.updateViewLayout(view, params)
+                        } catch (e: Exception) {
+                            com.framex.app.utils.FrameXLog.e("Failed to update window layout on orientation change", e)
+                        }
                     }
                 }
             }
