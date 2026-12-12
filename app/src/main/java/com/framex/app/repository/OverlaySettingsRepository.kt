@@ -21,7 +21,7 @@ class OverlaySettingsRepository @Inject constructor(
     private val defaultEnabledModules: Set<String> =
         DEFAULT_ENABLED_METRIC_MODULES.map { it.storageKey }.toSet()
 
-    private val _overlayEdgeSnapEnabled = MutableStateFlow(store.getBoolean("overlay_edge_snap_enabled", true))
+    private val _overlayEdgeSnapEnabled = MutableStateFlow(store.getBoolean("overlay_edge_snap_enabled", false))
     val overlayEdgeSnapEnabled: StateFlow<Boolean> = _overlayEdgeSnapEnabled.asStateFlow()
 
     private val _overlayMode = MutableStateFlow(store.getString("overlay_mode", "Compact") ?: "Compact")
@@ -195,7 +195,7 @@ class OverlaySettingsRepository @Inject constructor(
         _overlayBorderColorIndex.value = 0
         _overlayTextColorIndex.value = 0
 
-        store.updateMemoryCache("overlay_edge_snap_enabled", true)
+        store.updateMemoryCache("overlay_edge_snap_enabled", false)
         store.updateMemoryCache("overlay_mode", "Compact")
         store.updateMemoryCache("enabled_modules", defaultEnabledModules)
         store.updateMemoryCache("enabled_module_icons", emptySet<String>())
@@ -211,7 +211,7 @@ class OverlaySettingsRepository @Inject constructor(
         store.updateMemoryCache("overlay_text_color_index", 0)
 
         store.batchUpdate { prefs ->
-            prefs[booleanPreferencesKey("overlay_edge_snap_enabled")] = true
+            prefs[booleanPreferencesKey("overlay_edge_snap_enabled")] = false
             prefs[stringPreferencesKey("overlay_mode")] = "Compact"
             prefs[stringSetPreferencesKey("enabled_modules")] = defaultEnabledModules
             prefs[stringSetPreferencesKey("enabled_module_icons")] = emptySet()
