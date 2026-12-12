@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import com.framex.app.metrics.SessionRecordingConfig
 import com.framex.app.ui.screens.performance.AppIconCache
@@ -211,14 +212,14 @@ fun SessionSummaryMatrixCard(
                 KpiMetricCell(
                     badge = "MAX",
                     value = String.format(Locale.US, "%.1f", kpiSummary.maxBatteryTempC),
-                    unit = "Battery(°C)",
+                    unit = stringResource(com.framex.app.R.string.thermal_unit_battery_temp),
                     valueColor = if (kpiSummary.maxBatteryTempC >= ThermalThresholds.BATTERY_WARN_C) Color(0xFFEF4444) else Color.White,
                     modifier = Modifier.weight(1f)
                 )
                 KpiMetricCell(
                     badge = "AVG",
                     value = String.format(Locale.US, "%.2f", kpiSummary.avgPowerWatts),
-                    unit = "Power(W)",
+                    unit = stringResource(com.framex.app.R.string.thermal_unit_power),
                     valueColor = Color.White,
                     modifier = Modifier.weight(1f)
                 )
