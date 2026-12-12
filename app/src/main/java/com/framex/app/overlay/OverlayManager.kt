@@ -336,6 +336,47 @@ class OverlayManager @Inject constructor(
         metricsEngine.resetSessionTimer()
     }
 
+
+    /** Moves the live overlay to a screen corner and persists the current orientation position. */
+    fun moveToCorner(corner: String) {
+        val params = windowParams ?: return
+        val view = composeView ?: return
+        val screen = getScreenSize()
+        val width = view.width.takeIf { it > 0 } ?: 1
+        val height = view.height.takeIf { it > 0 } ?: 1
+        val right = (screen.x - width).coerceAtLeast(0)
+        val bottom = (screen.y - height).coerceAtLeast(0)
+        params.x = if (corner.endsWith("right")) right else 0
+        params.y = if (corner.startsWith("bottom")) bottom else 0
+        try {
+            if (!_isTemporarilyHidden.value) windowManager.updateViewLayout(view, params)
+            val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            settingsRepository.setOverlayPosition(landscape, params.x, params.y)
+        } catch (e: Exception) {
+            FrameXLog.e("Failed to move overlay to corner", e)
+        }
+    }
+
+    /** Restores the original per-orientation default position. */
+    fun resetOverlayPosition() {
+        val params = windowParams ?: return
+        val view = composeView ?: return
+        val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val x = if (landscape) 40 else 20
+        val y = if (landscape) 40 else 100
+        val screen = getScreenSize()
+        val width = view.width.takeIf { it > 0 } ?: 1
+        val height = view.height.takeIf { it > 0 } ?: 1
+        params.x = x.coerceIn(0, (screen.x - width).coerceAtLeast(0))
+        params.y = y.coerceIn(0, (screen.y - height).coerceAtLeast(0))
+        try {
+            if (!_isTemporarilyHidden.value) windowManager.updateViewLayout(view, params)
+            settingsRepository.setOverlayPosition(landscape, params.x, params.y)
+        } catch (e: Exception) {
+            FrameXLog.e("Failed to reset overlay position", e)
+        }
+    }
+
     fun handleOrientationChange(orientation: Int) {
         val isLandscape = orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
         val screenSize = getScreenSize()
