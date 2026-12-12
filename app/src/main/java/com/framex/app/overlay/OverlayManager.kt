@@ -351,8 +351,8 @@ class OverlayManager @Inject constructor(
         val params = windowParams ?: return
         val view = composeView ?: return
         val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        val x = DEFAULT_OVERLAY_POSITION_X
-        val y = DEFAULT_OVERLAY_POSITION_Y
+        val x = if (landscape) 40 else 20
+        val y = if (landscape) 40 else 100
         val screen = getScreenSize()
         val width = view.width.takeIf { it > 0 } ?: 1
         val height = view.height.takeIf { it > 0 } ?: 1
