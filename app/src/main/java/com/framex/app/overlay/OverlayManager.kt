@@ -311,7 +311,14 @@ class OverlayManager @Inject constructor(
 
     fun hideOverlay() {
         composeView?.let {
-            windowManager.removeView(it)
+            // A temporarily hidden view is already detached from WindowManager.
+            if (!_isTemporarilyHidden.value) {
+                try {
+                    windowManager.removeView(it)
+                } catch (e: IllegalArgumentException) {
+                    FrameXLog.w("Overlay view was already detached", e)
+                }
+            }
             overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
             composeView = null
             overlayLifecycleOwner = null
