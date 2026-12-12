@@ -450,4 +450,13 @@
     <string name="metric_ram_usage">RAM Usage (GB)</string>
     <string name="thermal_unit_battery_temp">Battery (°C)</string>
     <string name="thermal_unit_power">Power (W)</string>
+    <!-- Game launcher -->
+    <string name="game_launcher_title">Game Launcher</string>
+    <string name="game_launcher_count">%1$d games</string>
+    <string name="game_launcher_add">Add Game</string>
+    <string name="game_launcher_empty_title">No Games Added to Launcher</string>
+    <string name="game_launcher_empty_desc">Add games to customize per-game performance and RAM boosts.</string>
+    <string name="game_launcher_add_first">Add Your First Game</string>
+    <string name="game_launcher_configure">Configure</string>
+    <string name="game_launcher_remove">Remove %1$s</string>
 </resources>
