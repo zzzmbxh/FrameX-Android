@@ -344,4 +344,24 @@
     <string name="overlay_position_bottom_right">右下角</string>
     <string name="overlay_position_reset">恢复默认位置</string>
     <string name="overlay_interaction_section_title">交互与智能控制</string>
+    <!-- Localized safety, update and signature dialogs -->
+    <string name="deep_freeze_title">应用冻结保护</string>
+    <string name="deep_freeze_safe_mode_title">默认启用安全模式</string>
+    <string name="deep_freeze_description">为保护设备安全，游戏模式默认仅冻结第三方用户应用，不会触碰 YouTube、Chrome、Gmail 等 Google 系统应用及设备厂商后台服务。\n\n你可以随时启用深度冻结，同时暂停 Google 和设备厂商的软件包，以释放更多运行内存。</string>
+    <string name="deep_freeze_note">💡 提示：可在“设置 &gt; 执行中心”自定义各项优化命令。</string>
+    <string name="deep_freeze_keep_safe">保持安全模式</string>
+    <string name="deep_freeze_enable">启用深度冻结</string>
+    <string name="signature_conflict_title">签名不一致</string>
+    <string name="signature_conflict_subtitle">原因说明与后续操作</string>
+    <string name="signature_conflict_fallback">你当前使用的是 FrameX 调试版。官方更新包使用正式版证书签名。</string>
+    <string name="signature_conflict_warning">Android 安全机制要求先卸载一次调试版。点击下方按钮后，应用会先将正式版 APK 保存到下载目录，再发起卸载。</string>
+    <string name="signature_conflict_uninstall">卸载调试版并保存 APK</string>
+    <string name="action_cancel">取消</string>
+    <string name="update_dialog_title">发现新版本</string>
+    <string name="update_release_notes">更新说明</string>
+    <string name="update_downloading">正在下载 APK…</string>
+    <string name="update_verifying">正在验证 APK 完整性…</string>
+    <string name="update_cancel_download">取消下载</string>
+    <string name="update_download_install">下载并安装</string>
+    <string name="update_remind_later">稍后提醒</string>
 </resources>
