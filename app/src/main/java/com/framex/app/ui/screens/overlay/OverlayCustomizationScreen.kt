@@ -98,6 +98,48 @@ fun OverlayCustomizationScreen(
                 )
             }
 
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.overlay_position_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(
+                        "top-left" to R.string.overlay_position_top_left,
+                        "top-right" to R.string.overlay_position_top_right
+                    ).forEach { (corner, label) ->
+                        OutlinedButton(
+                            onClick = { onEvent(OverlayCustomizationUiEvent.MoveOverlayToCorner(corner)) },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(label)) }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    listOf(
+                        "bottom-left" to R.string.overlay_position_bottom_left,
+                        "bottom-right" to R.string.overlay_position_bottom_right
+                    ).forEach { (corner, label) ->
+                        OutlinedButton(
+                            onClick = { onEvent(OverlayCustomizationUiEvent.MoveOverlayToCorner(corner)) },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(stringResource(label)) }
+                    }
+                }
+                TextButton(
+                    onClick = { onEvent(OverlayCustomizationUiEvent.ResetOverlayPosition) },
+                    modifier = Modifier.align(Alignment.End)
+                ) { Text(stringResource(R.string.overlay_position_reset)) }
+            }
+
             Spacer(modifier = Modifier.height(18.dp))
 
             // Live Preview Card
