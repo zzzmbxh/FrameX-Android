@@ -158,6 +158,10 @@ class OverlayCustomizationViewModel @Inject constructor(
                 }
             }
         }.launchIn(viewModelScope)
+
+        settingsRepository.overlayEdgeSnapEnabled
+            .collect { enabled -> _uiState.update { it.copy(edgeSnapEnabled = enabled) } }
+            .let { }
     }
 
     fun onEvent(event: OverlayCustomizationUiEvent) {
@@ -196,6 +200,9 @@ class OverlayCustomizationViewModel @Inject constructor(
                     val updated = current.copy(modules = updatedModules)
                     updated.copy(hasChanges = computeHasChanges(updated))
                 }
+            }
+            is OverlayCustomizationUiEvent.ToggleEdgeSnap -> {
+                settingsRepository.setOverlayEdgeSnapEnabled(event.enabled)
             }
             OverlayCustomizationUiEvent.ResetToDefaultOrder -> {
                 val isShizukuReady = privilegeManager.isReady.value
