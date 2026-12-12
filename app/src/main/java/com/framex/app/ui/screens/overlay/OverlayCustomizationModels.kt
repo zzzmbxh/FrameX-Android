@@ -45,6 +45,8 @@ sealed interface OverlayCustomizationUiEvent {
     data class ToggleModuleEnabled(val id: MetricModuleId, val enabled: Boolean) : OverlayCustomizationUiEvent
     data class ToggleModuleIcon(val id: MetricModuleId) : OverlayCustomizationUiEvent
     data class ToggleEdgeSnap(val enabled: Boolean) : OverlayCustomizationUiEvent
+    data class MoveOverlayToCorner(val corner: String) : OverlayCustomizationUiEvent
+    data object ResetOverlayPosition : OverlayCustomizationUiEvent
     data object ResetToDefaultOrder : OverlayCustomizationUiEvent
     data object SaveSettings : OverlayCustomizationUiEvent
 }
