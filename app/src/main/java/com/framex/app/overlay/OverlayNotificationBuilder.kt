@@ -17,7 +17,7 @@ import com.framex.app.R
  *
  * Action wiring:
  *  - Body tap            -> always opens MainActivity.
- *  - Primary action       -> Start Overlay (when hidden) / Stop Overlay (when visible).
+ *  - Primary action       -> Start, temporarily hide, or restore the overlay.
  *                            Never tears down the foreground service or cancels the notification.
  *  - Secondary action     -> Open App (when hidden) / Exit App (when visible).
  *                            Exit App is the only action that fully removes this notification.
