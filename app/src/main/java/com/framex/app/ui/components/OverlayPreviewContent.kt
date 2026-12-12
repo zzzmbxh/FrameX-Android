@@ -9,7 +9,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -80,7 +81,8 @@ private const val COMPACT_SINGLE_ROW_MAX_ITEMS = 3
 fun OverlayPreviewContent(
     config: OverlayDisplayConfig,
     modifier: Modifier = Modifier,
-    metricsState: MetricsState? = null
+    metricsState: MetricsState? = null,
+    fpsHistory: List<Int> = emptyList()
 ) {
     OverlayPreviewContent(
         mode = config.mode,
