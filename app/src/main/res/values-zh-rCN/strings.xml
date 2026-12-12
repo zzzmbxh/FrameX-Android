@@ -428,4 +428,10 @@
     <string name="game_launcher_add_first">添加第一款游戏</string>
     <string name="game_launcher_configure">配置</string>
     <string name="game_launcher_remove">移除 %1$s</string>
+    <string name="update_callout_important">重要</string>
+    <string name="update_callout_warning">警告</string>
+    <string name="update_callout_caution">注意</string>
+    <string name="update_callout_note">说明</string>
+    <string name="update_callout_info">信息</string>
+    <string name="update_callout_tip">提示</string>
 </resources>
