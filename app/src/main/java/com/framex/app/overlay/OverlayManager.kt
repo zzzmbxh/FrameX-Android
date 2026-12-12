@@ -241,12 +241,16 @@ class OverlayManager @Inject constructor(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                    WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                    WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0,
             android.graphics.PixelFormat.RGBA_8888
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = if (savedX == -1) DEFAULT_OVERLAY_POSITION_X else savedX
             y = if (savedY == -1) DEFAULT_OVERLAY_POSITION_Y else savedY
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                blurBehindRadius = 42
+            }
         }
 
         try {
