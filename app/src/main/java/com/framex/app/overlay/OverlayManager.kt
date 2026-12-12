@@ -2,7 +2,6 @@ package com.framex.app.overlay
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
-import android.os.Bundle
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.foundation.background
@@ -19,10 +18,6 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
@@ -36,9 +31,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.framex.app.metrics.METRIC_MODULE_REGISTRY
 import com.framex.app.metrics.metricValueFor
@@ -481,27 +473,4 @@ fun OverlayContent(
                 }
             }
     )
-}
-
-private class OverlayLifecycleOwner : SavedStateRegistryOwner, ViewModelStoreOwner {
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    private val savedStateRegistryController = SavedStateRegistryController.create(this)
-    private val store = ViewModelStore()
-
-    override val savedStateRegistry: SavedStateRegistry
-        get() = savedStateRegistryController.savedStateRegistry
-
-    override val viewModelStore: ViewModelStore
-        get() = store
-
-    override val lifecycle: Lifecycle
-        get() = lifecycleRegistry
-
-    fun handleLifecycleEvent(event: Lifecycle.Event) {
-        lifecycleRegistry.handleLifecycleEvent(event)
-    }
-
-    fun performRestore(savedState: Bundle?) {
-        savedStateRegistryController.performRestore(savedState)
-    }
 }
