@@ -1,6 +1,21 @@
 package com.framex.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -166,12 +181,13 @@ fun OverlayPreviewContent(
 
     Box(
         modifier = modifier
-            .shadow(18.dp, RoundedCornerShape(18.dp), clip = false)
-            .clip(RoundedCornerShape(18.dp))
+            .shadow(22.dp, RoundedCornerShape(20.dp), clip = false)
+            .clip(RoundedCornerShape(20.dp))
             .background(glassBackground)
             .background(glassHighlight)
             .padding(if (isCollapsed || mode == "Minimal") (6 * textScale).dp else (10 * textScale).dp)
     ) {
+        GlassShimmer(modifier = Modifier.matchParentSize())
         if (isCollapsed) {
             Text(
                 text = activeList.firstOrNull()?.displayValue ?: "--",
@@ -216,15 +232,11 @@ fun OverlayPreviewContent(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Spacer(modifier = Modifier.width((8 * textScale).dp))
-                                Text(
-                                    text = item.displayValue,
-                                    color = textValueColor,
+                                AnimatedMetricValue(
+                                    value = item.displayValue,
+                                    color = item.valueColor,
                                     fontSize = (12 * textScale).sp,
-                                    fontFamily = fontFamily,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                                    fontFamily = fontFamily
                                 )
                             }
                         }
@@ -327,15 +339,11 @@ private fun MinimalMetricItem(
             )
             Spacer(modifier = Modifier.width((4 * textScale).dp))
         }
-        Text(
-            text = item.displayValue,
+        AnimatedMetricValue(
+            value = item.displayValue,
             color = if (textValueColor == Color(0xFF22C55E) || textValueColor == Color(0xFFFBBF24) || textValueColor == Color(0xFFEF4444)) item.valueColor else textValueColor,
-            fontFamily = fontFamily,
             fontSize = (14 * textScale).sp,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+            fontFamily = fontFamily
         )
     }
 }
@@ -370,11 +378,42 @@ private fun CompactMetricItem(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Text(
-            text = item.displayValue,
-            color = textValueColor,
-            fontFamily = fontFamily,
+        AnimatedMetricValue(
+            value = item.displayValue,
+            color = item.valueColor,
             fontSize = (16 * textScale).sp,
+            fontFamily = fontFamily
+        )
+    }
+}
+
+
+
+@Composable
+private fun AnimatedMetricValue(
+    value: String,
+    color: Color,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    fontFamily: FontFamily?
+) {
+    val animatedColor by animateColorAsState(
+        targetValue = color,
+        animationSpec = tween(320, easing = FastOutSlowInEasing),
+        label = "metricColor"
+    )
+    AnimatedContent(
+        targetState = value,
+        transitionSpec = {
+            (fadeIn(tween(180)) + scaleIn(initialScale = 0.94f, animationSpec = tween(180)))
+                .togetherWith(fadeOut(tween(120)))
+        },
+        label = "metricValue"
+    ) { target ->
+        Text(
+            text = target,
+            color = animatedColor,
+            fontSize = fontSize,
+            fontFamily = fontFamily,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
@@ -383,6 +422,33 @@ private fun CompactMetricItem(
     }
 }
 
+@Composable
+private fun GlassShimmer(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "glassShimmer")
+    val progress by transition.animateFloat(
+        initialValue = -0.8f,
+        targetValue = 1.8f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(4200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "glassShimmerProgress"
+    )
+    Canvas(modifier = modifier) {
+        val x = size.width * progress
+        drawLine(
+            brush = Brush.linearGradient(
+                colors = listOf(Color.Transparent, Color.White.copy(alpha = 0.075f), Color.Transparent),
+                start = Offset(x - size.width * 0.32f, 0f),
+                end = Offset(x + size.width * 0.32f, size.height)
+            ),
+            start = Offset(x - size.width * 0.32f, 0f),
+            end = Offset(x + size.width * 0.32f, size.height),
+            strokeWidth = size.width * 0.34f,
+            cap = StrokeCap.Round
+        )
+    }
+}
 
 /** Threshold-based accent colours; unknown/unavailable readings remain neutral. */
 private fun metricStatusColor(key: String, state: MetricsState?): Color {
