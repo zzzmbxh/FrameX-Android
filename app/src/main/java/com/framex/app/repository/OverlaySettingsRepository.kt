@@ -195,6 +195,7 @@ class OverlaySettingsRepository @Inject constructor(
         _overlayBorderColorIndex.value = 0
         _overlayTextColorIndex.value = 0
 
+        store.updateMemoryCache("overlay_edge_snap_enabled", true)
         store.updateMemoryCache("overlay_mode", "Compact")
         store.updateMemoryCache("enabled_modules", defaultEnabledModules)
         store.updateMemoryCache("enabled_module_icons", emptySet<String>())
@@ -210,6 +211,7 @@ class OverlaySettingsRepository @Inject constructor(
         store.updateMemoryCache("overlay_text_color_index", 0)
 
         store.batchUpdate { prefs ->
+            prefs[booleanPreferencesKey("overlay_edge_snap_enabled")] = true
             prefs[stringPreferencesKey("overlay_mode")] = "Compact"
             prefs[stringSetPreferencesKey("enabled_modules")] = defaultEnabledModules
             prefs[stringSetPreferencesKey("enabled_module_icons")] = emptySet()
