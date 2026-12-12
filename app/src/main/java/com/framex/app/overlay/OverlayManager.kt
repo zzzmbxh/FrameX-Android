@@ -83,7 +83,7 @@ class OverlayManager @Inject constructor(
     }
 
     fun onScreenOn() {
-        if (composeView != null) {
+        if (composeView != null && !_isTemporarilyHidden.value) {
             overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         }
     }
