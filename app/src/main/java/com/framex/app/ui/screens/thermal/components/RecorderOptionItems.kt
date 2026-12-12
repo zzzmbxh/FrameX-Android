@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import com.framex.app.metrics.RecordableMetric
 import com.framex.app.ui.screens.performance.AppIconCache
 import com.framex.app.ui.screens.thermal.TargetAppOption
@@ -131,7 +132,7 @@ internal fun MetricCheckboxItem(
         )
         Spacer(modifier = Modifier.width(4.dp))
         Text(
-            text = metric.label,
+            text = stringResource(metric.labelRes),
             color = if (checked) Color.White else Color.Gray,
             fontSize = 11.sp,
             fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal,
