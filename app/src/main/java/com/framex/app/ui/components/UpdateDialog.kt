@@ -293,7 +293,15 @@ private fun CalloutBox(type: String, text: String) {
     ) {
         Column {
             Text(
-                text = type,
+                text = stringResource(when (type) {
+                    "IMPORTANT" -> R.string.update_callout_important
+                    "WARNING" -> R.string.update_callout_warning
+                    "CAUTION" -> R.string.update_callout_caution
+                    "NOTE" -> R.string.update_callout_note
+                    "INFO" -> R.string.update_callout_info
+                    "TIP" -> R.string.update_callout_tip
+                    else -> R.string.update_callout_note
+                }),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = accentColor,
