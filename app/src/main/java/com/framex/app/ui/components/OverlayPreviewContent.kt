@@ -113,7 +113,7 @@ fun OverlayPreviewContent(
         isCollapsed
     ) {
         resolveMetricModuleOrder(moduleOrder)
-            .filter { enabledModules.contains(it.storageKey) && (!isCollapsed || it.storageKey == "fps") }
+            .filter { if (isCollapsed) it.storageKey == "fps" else enabledModules.contains(it.storageKey) }
             .map { id ->
                 val info = METRIC_MODULE_REGISTRY.getValue(id)
                 val icon = resolveModuleIcon(id, metricsState)
