@@ -119,7 +119,7 @@ class OverlayManager @Inject constructor(
                     }
                     val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
                     val isGamingModeActive by settingsRepository.isGamingModeActiveFlow.collectAsStateWithLifecycle()
-                    val displayedModules = if (isGamingModeActive) enabledModules.intersect(setOf("fps", "cpu", "temp")) else enabledModules
+                    val displayedModules = if (isGamingModeActive) setOf("fps", "cpu", "temp") else enabledModules
                     OverlayContent(
                         mode = mode,
                         enabledModules = displayedModules,
