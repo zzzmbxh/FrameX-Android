@@ -102,6 +102,7 @@ class OverlayManager @Inject constructor(
                     val textColorIndex by settingsRepository.overlayTextColorIndex.collectAsStateWithLifecycle()
                     val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
                     // Keep sampling untouched in MetricsEngine; throttle only the overlay's UI rendering.
+                    val fpsHistory by metricsEngine.fpsHistory.collectAsStateWithLifecycle()
                     val metricsState by produceState(
                         initialValue = metricsEngine.metricsState.value,
                         isCollapsed
@@ -128,6 +129,7 @@ class OverlayManager @Inject constructor(
                         borderColorIndex = borderColorIndex,
                         textColorIndex = textColorIndex,
                         metricsState = metricsState,
+                        fpsHistory = fpsHistory,
                         isCollapsed = isCollapsed,
                         onToggleCollapse = { _isOverlayCollapsed.value = !_isOverlayCollapsed.value },
                         onDrag = { dx, dy ->
@@ -427,6 +429,7 @@ fun OverlayContent(
     borderColorIndex: Int = 0,
     textColorIndex: Int = 0,
     metricsState: com.framex.app.metrics.MetricsState,
+    fpsHistory: List<Int> = emptyList(),
     isCollapsed: Boolean = false,
     onToggleCollapse: () -> Unit = {},
     onDrag: (Float, Float) -> Unit,
@@ -449,6 +452,7 @@ fun OverlayContent(
         borderColorIndex = borderColorIndex,
         textColorIndex = textColorIndex,
         metricsState = metricsState,
+        fpsHistory = fpsHistory,
         isCollapsed = isCollapsed,
         modifier = Modifier
             .pointerInput(Unit) {
