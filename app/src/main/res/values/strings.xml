@@ -440,4 +440,12 @@
     <string name="thermal_session_studio_overview">SESSION STUDIO &amp; OVERVIEW</string>
     <string name="thermal_telemetry_timelines">TELEMETRY TIMELINES</string>
     <string name="thermal_live_hardware_sensors">LIVE HARDWARE SENSORS</string>
+    <!-- Recorded metric labels -->
+    <string name="metric_fps_stability">FPS &amp; Stability</string>
+    <string name="metric_frame_time">Frame Time (ms)</string>
+    <string name="metric_temperatures">Temperatures (°C)</string>
+    <string name="metric_cpu_usage">CPU Usage (%)</string>
+    <string name="metric_cpu_frequency">CPU Frequency (MHz)</string>
+    <string name="metric_power_battery">Power (W) &amp; Battery %</string>
+    <string name="metric_ram_usage">RAM Usage (GB)</string>
 </resources>
