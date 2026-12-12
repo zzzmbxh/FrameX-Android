@@ -171,12 +171,22 @@ fun OverlayPreviewContent(
             .clip(RoundedCornerShape(OVERLAY_CORNER_RADIUS))
             .background(glassBackground)
             .overlayBorder(borderStyle, accentColor)
-            .padding(if (mode == "Minimal") (4 * textScale).dp else (8 * textScale).dp)
+            .padding(if (isCollapsed || mode == "Minimal") (4 * textScale).dp else (8 * textScale).dp)
     ) {
-        if (activeList.isEmpty()) {
+        if (isCollapsed) {
+            Text(
+                text = activeList.firstOrNull()?.displayValue ?: "--",
+                color = textValueColor,
+                fontSize = (18 * textScale).sp,
+                fontFamily = fontFamily,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false
+            )
+        } else if (activeList.isEmpty()) {
             EmptyModulesText(textScale, fontFamily)
         } else {
-            when (if (isCollapsed) "Minimal" else mode) {
+            when (mode) {
                 "Expanded" -> {
                     Column(
                         modifier = Modifier.widthIn(min = (130 * textScale).dp, max = (200 * textScale).dp),
