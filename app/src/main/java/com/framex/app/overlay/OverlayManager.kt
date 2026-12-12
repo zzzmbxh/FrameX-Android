@@ -1,5 +1,4 @@
 package com.framex.app.overlay
-
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
@@ -53,7 +52,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
-
 @Singleton
 class OverlayManager @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -68,22 +66,18 @@ class OverlayManager @Inject constructor(
     private var dragAccumulatorX = 0f
     private var dragAccumulatorY = 0f
     private val _isOverlayCollapsed = MutableStateFlow(false)
-
     private val _isOverlayVisible = MutableStateFlow(false)
     val isOverlayVisible: StateFlow<Boolean> = _isOverlayVisible.asStateFlow()
     private val _isTemporarilyHidden = MutableStateFlow(false)
     val isTemporarilyHidden: StateFlow<Boolean> = _isTemporarilyHidden.asStateFlow()
-
     fun onScreenOff() {
         overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
     }
-
     fun onScreenOn() {
         if (composeView != null && !_isTemporarilyHidden.value) {
             overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         }
     }
-
     fun showOverlay() {
         FrameXLog.d("Attempting to show overlay...")
         if (composeView != null) {
@@ -91,11 +85,9 @@ class OverlayManager @Inject constructor(
             else FrameXLog.d("Overlay already exists, returning.")
             return
         }
-
         dragAccumulatorX = 0f
         dragAccumulatorY = 0f
         metricsEngine.resetSessionTimer()
-
         FrameXLog.d("Creating new ComposeView...")
         composeView = ComposeView(context).apply {
             setContent {
@@ -117,7 +109,6 @@ class OverlayManager @Inject constructor(
                     val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
                     val isGamingModeActive by settingsRepository.isGamingModeActiveFlow.collectAsStateWithLifecycle()
                     val displayedModules = if (isGamingModeActive) enabledModules.intersect(setOf("fps", "cpu", "temp")) else enabledModules
-                    
                     OverlayContent(
                         mode = mode,
                         enabledModules = displayedModules,
@@ -139,7 +130,6 @@ class OverlayManager @Inject constructor(
                             windowParams?.let { p ->
                                 dragAccumulatorX += dx
                                 dragAccumulatorY += dy
-
                                 val moveX = dragAccumulatorX.toInt()
                                 val moveY = dragAccumulatorY.toInt()
 
