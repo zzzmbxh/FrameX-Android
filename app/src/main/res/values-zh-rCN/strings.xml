@@ -393,4 +393,20 @@
     <string name="game_config_boost">立即优化</string>
     <string name="action_close">关闭</string>
     <string name="update_download_failed">下载失败：%1$s</string>
+    <!-- Thermal session studio localization -->
+    <string name="thermal_session_studio">会话工作室</string>
+    <string name="thermal_recording_target">正在记录：%1$s</string>
+    <string name="thermal_session_meta">%1$s · %2$d 项指标 · %3$s</string>
+    <string name="thermal_stop">停止</string>
+    <string name="thermal_start">开始</string>
+    <string name="thermal_collapse_studio">收起工作室</string>
+    <string name="thermal_expand_studio">展开工作室</string>
+    <string name="thermal_target_app">目标应用 / 游戏</string>
+    <string name="thermal_target_app_hint">此处显示全局监测，以及已添加到“性能 → 游戏启动器”的游戏。请先在游戏模式管理器中添加游戏。</string>
+    <string name="thermal_metrics_to_record">要记录和绘制的指标</string>
+    <string name="thermal_export_csv">导出 CSV</string>
+    <string name="thermal_copy_summary">复制摘要</string>
+    <string name="thermal_session_studio_overview">会话工作室与概览</string>
+    <string name="thermal_telemetry_timelines">性能数据时间线</string>
+    <string name="thermal_live_hardware_sensors">实时硬件传感器</string>
 </resources>
