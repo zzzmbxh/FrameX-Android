@@ -419,4 +419,13 @@
     <string name="metric_ram_usage">内存使用量（GB）</string>
     <string name="thermal_unit_battery_temp">电池温度（°C）</string>
     <string name="thermal_unit_power">功耗（W）</string>
+    <!-- Game launcher -->
+    <string name="game_launcher_title">游戏启动器</string>
+    <string name="game_launcher_count">%1$d 款游戏</string>
+    <string name="game_launcher_add">添加游戏</string>
+    <string name="game_launcher_empty_title">尚未添加游戏</string>
+    <string name="game_launcher_empty_desc">添加游戏后，可自定义单款游戏的性能设置和内存优化。</string>
+    <string name="game_launcher_add_first">添加第一款游戏</string>
+    <string name="game_launcher_configure">配置</string>
+    <string name="game_launcher_remove">移除 %1$s</string>
 </resources>
