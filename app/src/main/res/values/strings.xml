@@ -395,4 +395,26 @@
     <string name="update_cancel_download">Cancel Download</string>
     <string name="update_download_install">Download &amp; Install</string>
     <string name="update_remind_later">Remind Me Later</string>
+    <!-- Legal dialog localization -->
+    <string name="legal_open_source_title">Open Source Licenses</string>
+    <string name="legal_open_source_subtitle">Third-party libraries and licenses</string>
+    <string name="legal_privacy_title">Privacy Policy</string>
+    <string name="legal_privacy_subtitle">How we handle your data</string>
+    <string name="legal_terms_title">Terms of Service</string>
+    <string name="legal_terms_subtitle">Usage terms and conditions</string>
+    <string name="legal_licenses_intro">FrameX is built on open source technologies. The primary third-party libraries and frameworks include:</string>
+    <string name="legal_privacy_zero_title">Zero Data Collection</string>
+    <string name="legal_privacy_zero_body">FrameX does not collect, record, transmit, or monetize any personal information, location data, or device analytics.</string>
+    <string name="legal_privacy_local_title">100% Local Device Storage</string>
+    <string name="legal_privacy_local_body">Your custom overlay positions, appearance preferences, and game whitelists are stored strictly on-device in DataStore.</string>
+    <string name="legal_privacy_telemetry_title">Hardware &amp; Privileged Telemetry</string>
+    <string name="legal_privacy_telemetry_body">System permissions and Shizuku Binder access are used exclusively to query real-time FPS, CPU/GPU frequencies, and thermal metrics during active gameplay.</string>
+    <string name="legal_terms_as_is_title">As-Is Open-Source Toolkit</string>
+    <string name="legal_terms_as_is_body">FrameX is provided "AS IS" under the Apache License 2.0. Users have full control over hardware optimization toggles.</string>
+    <string name="legal_terms_privileged_title">Privileged Access Disclaimers</string>
+    <string name="legal_terms_privileged_body">Advanced tuning features operate via privileged ADB/Shizuku APIs. FrameX includes atomic baseline recovery routines to revert all modified system settings upon session end.</string>
+    <string name="legal_terms_oem_title">OEM Compatibility</string>
+    <string name="legal_terms_oem_body">Vendor overrides are selectively guarded by brand diagnostics to prevent unverified overrides on sensitive hardware configurations.</string>
+    <string name="legal_close">Close</string>
+    <string name="legal_view_web">View Web</string>
 </resources>
