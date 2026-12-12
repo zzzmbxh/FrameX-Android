@@ -10,6 +10,7 @@ import com.framex.app.metrics.isIconShown
 import com.framex.app.metrics.resolveMetricModuleOrder
 import com.framex.app.metrics.resolveModuleCapability
 import com.framex.app.repository.SettingsRepository
+import com.framex.app.overlay.OverlayManager
 import com.framex.app.privilege.PrivilegeManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -29,7 +30,8 @@ import javax.inject.Inject
 class OverlayCustomizationViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val privilegeManager: PrivilegeManager,
-    private val metricsEngine: MetricsEngine
+    private val metricsEngine: MetricsEngine,
+    private val overlayManager: OverlayManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OverlayCustomizationUiState())
@@ -205,6 +207,8 @@ class OverlayCustomizationViewModel @Inject constructor(
             is OverlayCustomizationUiEvent.ToggleEdgeSnap -> {
                 settingsRepository.setOverlayEdgeSnapEnabled(event.enabled)
             }
+            is OverlayCustomizationUiEvent.MoveOverlayToCorner -> overlayManager.moveToCorner(event.corner)
+            OverlayCustomizationUiEvent.ResetOverlayPosition -> overlayManager.resetOverlayPosition()
             OverlayCustomizationUiEvent.ResetToDefaultOrder -> {
                 val isShizukuReady = privilegeManager.isReady.value
                 val currentMetrics = metricsEngine.metricsState.value
