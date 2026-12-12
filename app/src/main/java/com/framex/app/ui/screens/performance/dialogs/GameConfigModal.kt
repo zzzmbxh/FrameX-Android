@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.framex.app.R
+import androidx.compose.ui.res.stringResource
 import com.framex.app.gaming.AppInfo
 import com.framex.app.ui.screens.performance.AppIconCache
 
@@ -110,7 +112,7 @@ fun GameConfigModal(
                     }
 
                     IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.Gray)
+                        Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close), tint = Color.Gray)
                     }
                 }
 
@@ -119,7 +121,7 @@ fun GameConfigModal(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    "GAME CONFIGURATION",
+                    stringResource(R.string.game_config_title),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -134,13 +136,13 @@ fun GameConfigModal(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            "Boost RAM on Launch",
+                            stringResource(R.string.game_config_boost_ram),
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 13.sp
                         )
                         Text(
-                            "Force-stop background activities",
+                            stringResource(R.string.game_config_boost_ram_desc),
                             color = Color.Gray,
                             fontSize = 11.sp
                         )
@@ -171,7 +173,7 @@ fun GameConfigModal(
                         .fillMaxWidth()
                         .height(52.dp)
                 ) {
-                    Text("BOOST", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(stringResource(R.string.game_config_boost), fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 }
             }
         }
