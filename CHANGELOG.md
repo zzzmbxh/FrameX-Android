@@ -6,7 +6,8 @@
 - Stabilized the live overlay by removing per-sample number transition animations, animated size changes, and the full-window infinite shimmer that could cause repeated layout and redraw work during gameplay.
 
 ### Improved
-- Localized safety, update, signature-conflict, legal-information, and per-game configuration dialogs in English and Simplified Chinese.
+- Localized safety, update, signature-conflict, legal-information, per-game configuration, and thermal Session Studio controls in English and Simplified Chinese.
+- Added localized names for every selectable telemetry metric and localized thermal KPI units.
 - Kept the English and Simplified Chinese string resource key sets in sync.
 
 ## Unreleased
