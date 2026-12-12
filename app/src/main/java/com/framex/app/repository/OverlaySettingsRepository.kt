@@ -21,6 +21,9 @@ class OverlaySettingsRepository @Inject constructor(
     private val defaultEnabledModules: Set<String> =
         DEFAULT_ENABLED_METRIC_MODULES.map { it.storageKey }.toSet()
 
+    private val _overlayEdgeSnapEnabled = MutableStateFlow(store.getBoolean("overlay_edge_snap_enabled", true))
+    val overlayEdgeSnapEnabled: StateFlow<Boolean> = _overlayEdgeSnapEnabled.asStateFlow()
+
     private val _overlayMode = MutableStateFlow(store.getString("overlay_mode", "Compact") ?: "Compact")
     val overlayMode: StateFlow<String> = _overlayMode.asStateFlow()
 
@@ -68,6 +71,7 @@ class OverlaySettingsRepository @Inject constructor(
 
     init {
         store.observeKey("overlay_settings") { prefs ->
+            prefs[booleanPreferencesKey("overlay_edge_snap_enabled")]?.let { _overlayEdgeSnapEnabled.value = it }
             prefs[stringPreferencesKey("overlay_mode")]?.let { _overlayMode.value = it }
             prefs[stringSetPreferencesKey("enabled_modules")]?.let { _enabledModules.value = it }
             prefs[stringSetPreferencesKey("enabled_module_icons")]?.let { _enabledModuleIcons.value = it }
@@ -89,6 +93,11 @@ class OverlaySettingsRepository @Inject constructor(
         val saved = raw?.split(",")?.filter { it.isNotBlank() } ?: emptyList()
         val missing = defaultOrderKeys.filter { it !in saved }
         return if (saved.isEmpty()) defaultOrderKeys else saved + missing
+    }
+
+    fun setOverlayEdgeSnapEnabled(enabled: Boolean) {
+        _overlayEdgeSnapEnabled.value = enabled
+        store.putBoolean("overlay_edge_snap_enabled", enabled)
     }
 
     fun setOverlayMode(mode: String) {
