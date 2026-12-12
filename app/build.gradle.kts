@@ -2,8 +2,9 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     kotlin("kapt")
-    alias(libs.plugins.hilt.android)
 }
+
+apply(plugin = "com.google.dagger.hilt.android")
 
 android {
     namespace = "com.framex.app"
@@ -13,8 +14,8 @@ android {
         applicationId = "com.framex.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 35
-        versionName = "1.6.0"
+        versionCode = 36
+        versionName = "1.6.1"
     }
 
     buildFeatures {

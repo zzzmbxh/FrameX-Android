@@ -10,6 +10,7 @@ import com.framex.app.metrics.isIconShown
 import com.framex.app.metrics.resolveMetricModuleOrder
 import com.framex.app.metrics.resolveModuleCapability
 import com.framex.app.repository.SettingsRepository
+import com.framex.app.overlay.OverlayManager
 import com.framex.app.privilege.PrivilegeManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,7 +30,8 @@ import javax.inject.Inject
 class OverlayCustomizationViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val privilegeManager: PrivilegeManager,
-    private val metricsEngine: MetricsEngine
+    private val metricsEngine: MetricsEngine,
+    private val overlayManager: OverlayManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(OverlayCustomizationUiState())
@@ -158,6 +161,10 @@ class OverlayCustomizationViewModel @Inject constructor(
                 }
             }
         }.launchIn(viewModelScope)
+
+        settingsRepository.overlayEdgeSnapEnabled
+            .onEach { enabled -> _uiState.update { it.copy(edgeSnapEnabled = enabled) } }
+            .launchIn(viewModelScope)
     }
 
     fun onEvent(event: OverlayCustomizationUiEvent) {
@@ -197,6 +204,11 @@ class OverlayCustomizationViewModel @Inject constructor(
                     updated.copy(hasChanges = computeHasChanges(updated))
                 }
             }
+            is OverlayCustomizationUiEvent.ToggleEdgeSnap -> {
+                settingsRepository.setOverlayEdgeSnapEnabled(event.enabled)
+            }
+            is OverlayCustomizationUiEvent.MoveOverlayToCorner -> overlayManager.moveToCorner(event.corner)
+            OverlayCustomizationUiEvent.ResetOverlayPosition -> overlayManager.resetOverlayPosition()
             OverlayCustomizationUiEvent.ResetToDefaultOrder -> {
                 val isShizukuReady = privilegeManager.isReady.value
                 val currentMetrics = metricsEngine.metricsState.value

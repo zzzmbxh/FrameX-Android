@@ -1,6 +1,7 @@
 package com.framex.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -12,6 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -42,7 +45,8 @@ data class OverlayDisplayConfig(
     val borderColorIndex: Int = 0,
     val textColorIndex: Int = 0,
     val enabledModuleIcons: Set<String> = emptySet(),
-    val cpuHotWarningEnabled: Boolean = true
+    val cpuHotWarningEnabled: Boolean = true,
+    val isCollapsed: Boolean = false
 )
 
 private data class MetricRenderItem(
@@ -50,7 +54,8 @@ private data class MetricRenderItem(
     val shortLabel: String,
     val displayValue: String,
     val icon: ImageVector,
-    val showIcon: Boolean
+    val showIcon: Boolean,
+    val valueColor: Color
 )
 
 private const val MINIMAL_SINGLE_ROW_MAX_ITEMS = 4
@@ -60,7 +65,8 @@ private const val COMPACT_SINGLE_ROW_MAX_ITEMS = 3
 fun OverlayPreviewContent(
     config: OverlayDisplayConfig,
     modifier: Modifier = Modifier,
-    metricsState: MetricsState? = null
+    metricsState: MetricsState? = null,
+    fpsHistory: List<Int> = emptyList()
 ) {
     OverlayPreviewContent(
         mode = config.mode,
@@ -76,7 +82,9 @@ fun OverlayPreviewContent(
         textColorIndex = config.textColorIndex,
         enabledModuleIcons = config.enabledModuleIcons,
         cpuHotWarningEnabled = config.cpuHotWarningEnabled,
+        isCollapsed = config.isCollapsed,
         metricsState = metricsState,
+        fpsHistory = fpsHistory,
         modifier = modifier
     )
 }
@@ -98,17 +106,20 @@ fun OverlayPreviewContent(
     textColorIndex: Int = 0,
     enabledModuleIcons: Set<String> = emptySet(),
     cpuHotWarningEnabled: Boolean = true,
-    metricsState: MetricsState? = null
+    metricsState: MetricsState? = null,
+    fpsHistory: List<Int> = emptyList(),
+    isCollapsed: Boolean = false
 ) {
     val activeList = remember(
         moduleOrder,
         enabledModules,
         metricsState,
         cpuHotWarningEnabled,
-        enabledModuleIcons
+        enabledModuleIcons,
+        isCollapsed
     ) {
         resolveMetricModuleOrder(moduleOrder)
-            .filter { enabledModules.contains(it.storageKey) }
+            .filter { if (isCollapsed) it.storageKey == "fps" else enabledModules.contains(it.storageKey) }
             .map { id ->
                 val info = METRIC_MODULE_REGISTRY.getValue(id)
                 val icon = resolveModuleIcon(id, metricsState)
@@ -123,7 +134,8 @@ fun OverlayPreviewContent(
                     shortLabel = info.overlayShortLabel,
                     displayValue = displayValue,
                     icon = icon,
-                    showIcon = showIcon
+                    showIcon = showIcon,
+                    valueColor = metricStatusColor(id.storageKey, metricsState)
                 )
             }
     }
@@ -134,15 +146,21 @@ fun OverlayPreviewContent(
 
     val bgBase = BackgroundOption.fromIndex(bgColorIndex).color
     val effectiveBg = if (bgBase == Color.Transparent) Color.Transparent else bgBase.copy(alpha = opacity)
-
-    val borderStyle = BorderStyleOption.fromIndex(borderColorIndex)
+    // System backdrop blur is supplied by WindowManager where supported.
+    // Layered gradients preserve contrast when the OS disables cross-window blur.
+    val glassBackground = Brush.linearGradient(
+        colors = listOf(
+            Color(0xFFB8E8FF).copy(alpha = 0.22f * opacity.coerceIn(0.35f, 1f)),
+            Color(0xFF33465F).copy(alpha = 0.88f * opacity.coerceIn(0.35f, 1f)),
+            Color(0xFF101827).copy(alpha = 0.94f * opacity.coerceIn(0.35f, 1f))
+        )
+    )
+    val glassHighlight = Brush.verticalGradient(
+        colors = listOf(Color.White.copy(alpha = 0.12f), Color.Transparent, Color.Black.copy(alpha = 0.10f))
+    )
 
     val currentFps = metricsState?.fps ?: 60
-    val autoFpsColor = when {
-        currentFps >= 60 -> Color(0xFF22C55E)
-        currentFps >= 30 -> Color(0xFFFBBF24)
-        else -> Color(0xFFEF4444)
-    }
+    val autoFpsColor = metricStatusColor("fps", metricsState)
     val textValueColor = when (textColorIndex) {
         1 -> accentColor
         2 -> Color(0xFFCBD5E1)
@@ -152,12 +170,23 @@ fun OverlayPreviewContent(
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(OVERLAY_CORNER_RADIUS))
-            .background(effectiveBg)
-            .overlayBorder(borderStyle, accentColor)
-            .padding(if (mode == "Minimal") (4 * textScale).dp else (8 * textScale).dp)
+            .shadow(22.dp, RoundedCornerShape(20.dp), clip = false)
+            .clip(RoundedCornerShape(20.dp))
+            .background(glassBackground)
+            .background(glassHighlight)
+            .padding(if (isCollapsed || mode == "Minimal") (6 * textScale).dp else (10 * textScale).dp)
     ) {
-        if (activeList.isEmpty()) {
+        if (isCollapsed) {
+            Text(
+                text = activeList.firstOrNull()?.displayValue ?: "--",
+                color = textValueColor,
+                fontSize = (18 * textScale).sp,
+                fontFamily = fontFamily,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false
+            )
+        } else if (activeList.isEmpty()) {
             EmptyModulesText(textScale, fontFamily)
         } else {
             when (mode) {
@@ -166,6 +195,12 @@ fun OverlayPreviewContent(
                         modifier = Modifier.widthIn(min = (130 * textScale).dp, max = (200 * textScale).dp),
                         verticalArrangement = Arrangement.spacedBy((6 * textScale).dp)
                     ) {
+                        if ("fps" in enabledModules && fpsHistory.size > 1) {
+                            FpsHistorySparkline(
+                                values = fpsHistory,
+                                modifier = Modifier.fillMaxWidth().height((30 * textScale).dp)
+                            )
+                        }
                         activeList.forEach { item ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -182,7 +217,7 @@ fun OverlayPreviewContent(
                                 }
                                 Text(
                                     text = item.shortLabel,
-                                    color = Color.Gray,
+                                    color = Color(0xFFD5DFEA),
                                     fontSize = (10 * textScale).sp,
                                     fontFamily = fontFamily,
                                     maxLines = 1,
@@ -191,15 +226,11 @@ fun OverlayPreviewContent(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Spacer(modifier = Modifier.width((8 * textScale).dp))
-                                Text(
-                                    text = item.displayValue,
-                                    color = textValueColor,
+                                AnimatedMetricValue(
+                                    value = item.displayValue,
+                                    color = item.valueColor,
                                     fontSize = (12 * textScale).sp,
-                                    fontFamily = fontFamily,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                                    fontFamily = fontFamily
                                 )
                             }
                         }
@@ -276,7 +307,7 @@ fun OverlayPreviewContent(
 private fun EmptyModulesText(textScale: Float, fontFamily: FontFamily?) {
     Text(
         text = stringResource(R.string.overlay_no_modules),
-        color = Color.Gray,
+        color = Color(0xFFD5DFEA),
         fontFamily = fontFamily,
         fontSize = (12 * textScale).sp,
         maxLines = 1,
@@ -302,15 +333,11 @@ private fun MinimalMetricItem(
             )
             Spacer(modifier = Modifier.width((4 * textScale).dp))
         }
-        Text(
-            text = item.displayValue,
-            color = textValueColor,
-            fontFamily = fontFamily,
+        AnimatedMetricValue(
+            value = item.displayValue,
+            color = if (textValueColor == Color(0xFF22C55E) || textValueColor == Color(0xFFFBBF24) || textValueColor == Color(0xFFEF4444)) item.valueColor else textValueColor,
             fontSize = (14 * textScale).sp,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+            fontFamily = fontFamily
         )
     }
 }
@@ -336,7 +363,7 @@ private fun CompactMetricItem(
             }
             Text(
                 text = item.shortLabel,
-                color = Color.Gray,
+                color = Color(0xFFD5DFEA),
                 fontFamily = fontFamily,
                 fontSize = (10 * textScale).sp,
                 fontWeight = FontWeight.Bold,
@@ -345,15 +372,53 @@ private fun CompactMetricItem(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Text(
-            text = item.displayValue,
-            color = textValueColor,
-            fontFamily = fontFamily,
+        AnimatedMetricValue(
+            value = item.displayValue,
+            color = item.valueColor,
             fontSize = (16 * textScale).sp,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+            fontFamily = fontFamily
         )
+    }
+}
+
+
+
+@Composable
+private fun AnimatedMetricValue(
+    value: String,
+    color: Color,
+    fontSize: androidx.compose.ui.unit.TextUnit,
+    fontFamily: FontFamily?
+) {
+    Text(
+        text = value,
+        color = color,
+        fontSize = fontSize,
+        fontFamily = fontFamily,
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+    )
+}
+
+/** Threshold-based accent colours; unknown/unavailable readings remain neutral. */
+private fun metricStatusColor(key: String, state: MetricsState?): Color {
+    if (state == null) return Color(0xFFEAF2FF)
+    val green = Color(0xFF55E6A5)
+    val amber = Color(0xFFFFC857)
+    val red = Color(0xFFFF647C)
+    return when (key) {
+        "fps" -> when { state.fps <= 0 -> Color(0xFFEAF2FF); state.fps >= 55 -> green; state.fps >= 30 -> amber; else -> red }
+        "cpu" -> when { (state.cpuPercentage ?: 0) >= 95 -> red; (state.cpuPercentage ?: 0) >= 80 -> amber; else -> green }
+        "ram" -> {
+            val used = if (state.ramTotalGb > 0f) state.ramUsedGb / state.ramTotalGb else 0f
+            when { used >= 0.90f -> red; used >= 0.78f -> amber; else -> green }
+        }
+        "temp" -> when { state.batteryTempC >= 48f -> red; state.batteryTempC >= 42f -> amber; state.batteryTempC > 0f -> green; else -> Color(0xFFEAF2FF) }
+        "thermal" -> when { state.isThrottling || state.thermalStatus >= 3 -> red; state.thermalStatus >= 1 -> amber; else -> green }
+        "ping" -> when { state.pingMs >= 180 -> red; state.pingMs >= 90 -> amber; else -> green }
+        "battery_level" -> when { state.batteryLevel in 0..15 -> red; state.batteryLevel in 16..30 -> amber; state.batteryLevel > 30 -> green; else -> Color(0xFFEAF2FF) }
+        else -> Color(0xFFEAF2FF)
     }
 }

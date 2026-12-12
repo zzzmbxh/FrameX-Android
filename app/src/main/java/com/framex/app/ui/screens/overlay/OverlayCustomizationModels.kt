@@ -35,6 +35,7 @@ data class OverlayCustomizationUiState(
     val bgColorIndex: Int = 0,
     val borderColorIndex: Int = 0,
     val textColorIndex: Int = 0,
+    val edgeSnapEnabled: Boolean = true,
     val hasChanges: Boolean = false
 )
 
@@ -43,6 +44,9 @@ sealed interface OverlayCustomizationUiEvent {
     data class ReorderModules(val from: Int, val to: Int) : OverlayCustomizationUiEvent
     data class ToggleModuleEnabled(val id: MetricModuleId, val enabled: Boolean) : OverlayCustomizationUiEvent
     data class ToggleModuleIcon(val id: MetricModuleId) : OverlayCustomizationUiEvent
+    data class ToggleEdgeSnap(val enabled: Boolean) : OverlayCustomizationUiEvent
+    data class MoveOverlayToCorner(val corner: String) : OverlayCustomizationUiEvent
+    data object ResetOverlayPosition : OverlayCustomizationUiEvent
     data object ResetToDefaultOrder : OverlayCustomizationUiEvent
     data object SaveSettings : OverlayCustomizationUiEvent
 }

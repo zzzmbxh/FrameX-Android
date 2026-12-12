@@ -24,6 +24,7 @@ class SettingsRepository @Inject constructor(
     )
 
     // --- Overlay domain ---
+    val overlayEdgeSnapEnabled: StateFlow<Boolean> get() = overlay.overlayEdgeSnapEnabled
     val overlayMode: StateFlow<String> get() = overlay.overlayMode
     val enabledModules: StateFlow<Set<String>> get() = overlay.enabledModules
     val enabledModuleIcons: StateFlow<Set<String>> get() = overlay.enabledModuleIcons
@@ -38,6 +39,7 @@ class SettingsRepository @Inject constructor(
     val overlayBorderColorIndex: StateFlow<Int> get() = overlay.overlayBorderColorIndex
     val overlayTextColorIndex: StateFlow<Int> get() = overlay.overlayTextColorIndex
 
+    fun setOverlayEdgeSnapEnabled(enabled: Boolean) = overlay.setOverlayEdgeSnapEnabled(enabled)
     fun setOverlayMode(mode: String) = overlay.setOverlayMode(mode)
     fun setEnabledModules(modules: Set<String>) = overlay.setEnabledModules(modules)
     fun toggleModule(module: String, enabled: Boolean) = overlay.toggleModule(module, enabled)

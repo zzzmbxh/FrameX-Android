@@ -155,7 +155,7 @@ fun ThermalDiagnosticsScreen(
 
                 ThermalSectionHeader(
                     icon = Icons.Outlined.Analytics,
-                    title = "SESSION STUDIO & OVERVIEW"
+                    title = stringResource(R.string.thermal_session_studio_overview)
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -183,7 +183,7 @@ fun ThermalDiagnosticsScreen(
 
                 ThermalSectionHeader(
                     icon = Icons.AutoMirrored.Outlined.ShowChart,
-                    title = "TELEMETRY TIMELINES"
+                    title = stringResource(R.string.thermal_telemetry_timelines)
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
@@ -196,7 +196,7 @@ fun ThermalDiagnosticsScreen(
 
                 ThermalSectionHeader(
                     icon = Icons.Outlined.DeviceThermostat,
-                    title = "LIVE HARDWARE SENSORS"
+                    title = stringResource(R.string.thermal_live_hardware_sensors)
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 

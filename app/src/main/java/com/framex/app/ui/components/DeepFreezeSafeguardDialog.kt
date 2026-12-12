@@ -1,5 +1,7 @@
 package com.framex.app.ui.components
 
+import com.framex.app.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 
@@ -72,7 +75,7 @@ fun DeepFreezeSafeguardDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "App Freezing Safeguards",
+                    text = stringResource(R.string.deep_freeze_title),
                     color = Color.White,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -82,7 +85,7 @@ fun DeepFreezeSafeguardDialog(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Safe Mode Active by Default",
+                    text = stringResource(R.string.deep_freeze_safe_mode_title),
                     color = Color(0xFF38BDF8),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -92,7 +95,7 @@ fun DeepFreezeSafeguardDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "To safeguard your device, Gaming Mode only freezes 3rd-party user apps by default. Google system apps (YouTube, Chrome, Gmail) and OEM daemons remain untouched.\n\nYou can enable Deep Freeze anytime to also suspend Google and OEM packages for maximum RAM headroom.",
+                    text = stringResource(R.string.deep_freeze_description),
                     color = Color.Gray,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
@@ -102,7 +105,7 @@ fun DeepFreezeSafeguardDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "💡 Note: You can customize individual optimization commands under Settings > Execution Center.",
+                    text = stringResource(R.string.deep_freeze_note),
                     color = Color.White.copy(alpha = 0.5f),
                     fontSize = 11.5.sp,
                     textAlign = TextAlign.Center,
@@ -120,7 +123,7 @@ fun DeepFreezeSafeguardDialog(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Keep Safe", color = Color.Gray)
+                        Text(stringResource(R.string.deep_freeze_keep_safe), color = Color.Gray)
                     }
 
                     Button(
@@ -134,7 +137,7 @@ fun DeepFreezeSafeguardDialog(
                             containerColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
-                        Text("Deep Freeze", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.deep_freeze_enable), color = Color.White, fontWeight = FontWeight.Bold)
                     }
                 }
             }

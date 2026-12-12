@@ -1,5 +1,7 @@
 package com.framex.app.ui.components
 
+import com.framex.app.R
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +25,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.framex.app.update.AppUpdateInfo
@@ -63,7 +66,7 @@ fun UpdateDialog(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "New Update Ready",
+                            text = stringResource(R.string.update_dialog_title),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -87,7 +90,7 @@ fun UpdateDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 Text(
-                    text = "Release Notes",
+                    text = stringResource(R.string.update_release_notes),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = Color.Gray
@@ -118,7 +121,7 @@ fun UpdateDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "Downloading APK...",
+                                    text = stringResource(R.string.update_downloading),
                                     fontSize = 12.sp,
                                     color = Color.Gray
                                 )
@@ -153,7 +156,7 @@ fun UpdateDialog(
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "Verifying APK integrity...",
+                                text = stringResource(R.string.update_verifying),
                                 fontSize = 12.sp,
                                 color = Color.Gray
                             )
@@ -162,7 +165,7 @@ fun UpdateDialog(
                     }
                     is DownloadState.Failed -> {
                         Text(
-                            text = "Download failed: ${downloadState.error}",
+                            text = stringResource(R.string.update_download_failed, downloadState.error),
                             fontSize = 12.sp,
                             color = Color(0xFFEF4444)
                         )
@@ -188,7 +191,7 @@ fun UpdateDialog(
                                 contentColor = Color(0xFFEF4444)
                             )
                         ) {
-                            Text("Cancel Download", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(stringResource(R.string.update_cancel_download), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     } else {
                         Button(
@@ -203,7 +206,7 @@ fun UpdateDialog(
                                 contentColor = Color.White
                             )
                         ) {
-                            Text("Download & Install", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(stringResource(R.string.update_download_install), fontWeight = FontWeight.Bold, fontSize = 13.sp)
                         }
                     }
 
@@ -216,7 +219,7 @@ fun UpdateDialog(
                         border = BorderStroke(1.dp, Color.White.copy(0.12f)),
                         enabled = downloadState !is DownloadState.Downloading && downloadState !is DownloadState.VerifyingSha
                     ) {
-                        Text("Remind Me Later", color = Color.White.copy(0.8f), fontSize = 13.sp)
+                        Text(stringResource(R.string.update_remind_later), color = Color.White.copy(0.8f), fontSize = 13.sp)
                     }
                 }
             }
@@ -290,7 +293,15 @@ private fun CalloutBox(type: String, text: String) {
     ) {
         Column {
             Text(
-                text = type,
+                text = stringResource(when (type) {
+                    "IMPORTANT" -> R.string.update_callout_important
+                    "WARNING" -> R.string.update_callout_warning
+                    "CAUTION" -> R.string.update_callout_caution
+                    "NOTE" -> R.string.update_callout_note
+                    "INFO" -> R.string.update_callout_info
+                    "TIP" -> R.string.update_callout_tip
+                    else -> R.string.update_callout_note
+                }),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
                 color = accentColor,

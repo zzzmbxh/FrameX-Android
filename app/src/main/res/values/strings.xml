@@ -364,4 +364,105 @@
     <string name="cd_gauge_summary">%1$s gauge, current %2$s</string>
 
     <!-- Additional Service & Performance Toast Strings -->
+    <string name="overlay_notif_action_hide_temporarily">Hide temporarily</string>
+    <string name="overlay_notif_action_restore">Restore overlay</string>
+    <string name="overlay_edge_snap_title">Edge snapping</string>
+    <string name="overlay_edge_snap_summary">Snap the overlay to the nearest screen edge after dragging</string>
+    <string name="overlay_position_title">Overlay position</string>
+    <string name="overlay_position_top_left">Top left</string>
+    <string name="overlay_position_top_right">Top right</string>
+    <string name="overlay_position_bottom_left">Bottom left</string>
+    <string name="overlay_position_bottom_right">Bottom right</string>
+    <string name="overlay_position_reset">Restore default position</string>
+    <string name="overlay_interaction_section_title">Interaction &amp; smart controls</string>
+    <!-- Localized safety, update and signature dialogs -->
+    <string name="deep_freeze_title">App Freezing Safeguards</string>
+    <string name="deep_freeze_safe_mode_title">Safe Mode Active by Default</string>
+    <string name="deep_freeze_description">To safeguard your device, Gaming Mode only freezes 3rd-party user apps by default. Google system apps (YouTube, Chrome, Gmail) and OEM daemons remain untouched.\n\nYou can enable Deep Freeze anytime to also suspend Google and OEM packages for maximum RAM headroom.</string>
+    <string name="deep_freeze_note">💡 Note: You can customize individual optimization commands under Settings &gt; Execution Center.</string>
+    <string name="deep_freeze_keep_safe">Keep Safe</string>
+    <string name="deep_freeze_enable">Deep Freeze</string>
+    <string name="signature_conflict_title">Signature Conflict</string>
+    <string name="signature_conflict_subtitle">Explanation &amp; Next Steps</string>
+    <string name="signature_conflict_fallback">You are running a Debug build of FrameX. Official updates are signed with our Production certificate.</string>
+    <string name="signature_conflict_warning">Android security requires a one-time uninstall of the Debug build. Tapping below will save the Release APK to your Downloads folder and trigger uninstall.</string>
+    <string name="signature_conflict_uninstall">Uninstall Debug &amp; Save APK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="update_dialog_title">New Update Ready</string>
+    <string name="update_release_notes">Release Notes</string>
+    <string name="update_downloading">Downloading APK...</string>
+    <string name="update_verifying">Verifying APK integrity...</string>
+    <string name="update_cancel_download">Cancel Download</string>
+    <string name="update_download_install">Download &amp; Install</string>
+    <string name="update_remind_later">Remind Me Later</string>
+    <!-- Legal dialog localization -->
+    <string name="legal_open_source_title">Open Source Licenses</string>
+    <string name="legal_open_source_subtitle">Third-party libraries and licenses</string>
+    <string name="legal_privacy_title">Privacy Policy</string>
+    <string name="legal_privacy_subtitle">How we handle your data</string>
+    <string name="legal_terms_title">Terms of Service</string>
+    <string name="legal_terms_subtitle">Usage terms and conditions</string>
+    <string name="legal_licenses_intro">FrameX is built on open source technologies. The primary third-party libraries and frameworks include:</string>
+    <string name="legal_privacy_zero_title">Zero Data Collection</string>
+    <string name="legal_privacy_zero_body">FrameX does not collect, record, transmit, or monetize any personal information, location data, or device analytics.</string>
+    <string name="legal_privacy_local_title">100% Local Device Storage</string>
+    <string name="legal_privacy_local_body">Your custom overlay positions, appearance preferences, and game whitelists are stored strictly on-device in DataStore.</string>
+    <string name="legal_privacy_telemetry_title">Hardware &amp; Privileged Telemetry</string>
+    <string name="legal_privacy_telemetry_body">System permissions and Shizuku Binder access are used exclusively to query real-time FPS, CPU/GPU frequencies, and thermal metrics during active gameplay.</string>
+    <string name="legal_terms_as_is_title">As-Is Open-Source Toolkit</string>
+    <string name="legal_terms_as_is_body">FrameX is provided "AS IS" under the Apache License 2.0. Users have full control over hardware optimization toggles.</string>
+    <string name="legal_terms_privileged_title">Privileged Access Disclaimers</string>
+    <string name="legal_terms_privileged_body">Advanced tuning features operate via privileged ADB/Shizuku APIs. FrameX includes atomic baseline recovery routines to revert all modified system settings upon session end.</string>
+    <string name="legal_terms_oem_title">OEM Compatibility</string>
+    <string name="legal_terms_oem_body">Vendor overrides are selectively guarded by brand diagnostics to prevent unverified overrides on sensitive hardware configurations.</string>
+    <string name="legal_close">Close</string>
+    <string name="legal_view_web">View Web</string>
+    <!-- Game configuration and update errors -->
+    <string name="game_config_title">GAME CONFIGURATION</string>
+    <string name="game_config_boost_ram">Boost RAM on Launch</string>
+    <string name="game_config_boost_ram_desc">Force-stop background activities</string>
+    <string name="game_config_boost">BOOST</string>
+    <string name="action_close">Close</string>
+    <string name="update_download_failed">Download failed: %1$s</string>
+    <!-- Thermal session studio localization -->
+    <string name="thermal_session_studio">Session Studio</string>
+    <string name="thermal_recording_target">Recording: %1$s</string>
+    <string name="thermal_session_meta">%1$s · %2$d metrics · %3$s</string>
+    <string name="thermal_stop">Stop</string>
+    <string name="thermal_start">Start</string>
+    <string name="thermal_collapse_studio">Collapse Studio</string>
+    <string name="thermal_expand_studio">Expand Studio</string>
+    <string name="thermal_target_app">TARGET APPLICATION / GAME</string>
+    <string name="thermal_target_app_hint">Showing System-Wide and games added in Performance → Game Launcher. Please add your game in Game Mode Manager first.</string>
+    <string name="thermal_metrics_to_record">METRICS TO RECORD &amp; GRAPH</string>
+    <string name="thermal_export_csv">Export CSV</string>
+    <string name="thermal_copy_summary">Copy Summary</string>
+    <string name="thermal_session_studio_overview">SESSION STUDIO &amp; OVERVIEW</string>
+    <string name="thermal_telemetry_timelines">TELEMETRY TIMELINES</string>
+    <string name="thermal_live_hardware_sensors">LIVE HARDWARE SENSORS</string>
+    <!-- Recorded metric labels -->
+    <string name="metric_fps_stability">FPS &amp; Stability</string>
+    <string name="metric_frame_time">Frame Time (ms)</string>
+    <string name="metric_temperatures">Temperatures (°C)</string>
+    <string name="metric_cpu_usage">CPU Usage (%)</string>
+    <string name="metric_cpu_frequency">CPU Frequency (MHz)</string>
+    <string name="metric_power_battery">Power (W) &amp; Battery %</string>
+    <string name="metric_ram_usage">RAM Usage (GB)</string>
+    <string name="thermal_unit_battery_temp">Battery (°C)</string>
+    <string name="thermal_unit_power">Power (W)</string>
+    <!-- Game launcher -->
+    <string name="game_launcher_title">Game Launcher</string>
+    <string name="game_launcher_count">%1$d games</string>
+    <string name="game_launcher_add">Add Game</string>
+    <string name="game_launcher_empty_title">No Games Added to Launcher</string>
+    <string name="game_launcher_empty_desc">Add games to customize per-game performance and RAM boosts.</string>
+    <string name="game_launcher_add_first">Add Your First Game</string>
+    <string name="game_launcher_configure">Configure</string>
+    <string name="game_launcher_remove">Remove %1$s</string>
+    <string name="update_callout_important">IMPORTANT</string>
+    <string name="update_callout_warning">WARNING</string>
+    <string name="update_callout_caution">CAUTION</string>
+    <string name="update_callout_note">NOTE</string>
+    <string name="update_callout_info">INFO</string>
+    <string name="update_callout_tip">TIP</string>
 </resources>

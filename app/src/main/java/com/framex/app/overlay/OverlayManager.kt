@@ -1,9 +1,7 @@
 package com.framex.app.overlay
-
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
-import android.os.Bundle
 import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.foundation.background
@@ -13,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
@@ -20,9 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
@@ -36,9 +32,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.savedstate.SavedStateRegistry
-import androidx.savedstate.SavedStateRegistryController
-import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import com.framex.app.metrics.METRIC_MODULE_REGISTRY
 import com.framex.app.metrics.metricValueFor
@@ -51,9 +44,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import javax.inject.Inject
 import javax.inject.Singleton
-
 @Singleton
 class OverlayManager @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -67,34 +60,29 @@ class OverlayManager @Inject constructor(
     private var windowParams: WindowManager.LayoutParams? = null
     private var dragAccumulatorX = 0f
     private var dragAccumulatorY = 0f
-
-    // Single source of truth for "is the overlay currently drawn on screen", independent of
-    // whether OverlayService/its foreground notification is alive. The notification action
-    // receiver observes this to decide which action set to render (Start vs Stop).
+    private val _isOverlayCollapsed = MutableStateFlow(false)
     private val _isOverlayVisible = MutableStateFlow(false)
     val isOverlayVisible: StateFlow<Boolean> = _isOverlayVisible.asStateFlow()
-
+    private val _isTemporarilyHidden = MutableStateFlow(false)
+    val isTemporarilyHidden: StateFlow<Boolean> = _isTemporarilyHidden.asStateFlow()
     fun onScreenOff() {
         overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
     }
-
     fun onScreenOn() {
-        if (composeView != null) {
+        if (composeView != null && !_isTemporarilyHidden.value) {
             overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
         }
     }
-
     fun showOverlay() {
         FrameXLog.d("Attempting to show overlay...")
         if (composeView != null) {
-            FrameXLog.d("Overlay already exists, returning.")
+            if (_isTemporarilyHidden.value) restoreTemporarilyHiddenOverlay()
+            else FrameXLog.d("Overlay already exists, returning.")
             return
         }
-
         dragAccumulatorX = 0f
         dragAccumulatorY = 0f
         metricsEngine.resetSessionTimer()
-
         FrameXLog.d("Creating new ComposeView...")
         composeView = ComposeView(context).apply {
             setContent {
@@ -112,11 +100,23 @@ class OverlayManager @Inject constructor(
                     val bgColorIndex by settingsRepository.overlayBgColorIndex.collectAsStateWithLifecycle()
                     val borderColorIndex by settingsRepository.overlayBorderColorIndex.collectAsStateWithLifecycle()
                     val textColorIndex by settingsRepository.overlayTextColorIndex.collectAsStateWithLifecycle()
-                    val metricsState by metricsEngine.metricsState.collectAsStateWithLifecycle()
-                    
+                    val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
+                    // Keep sampling untouched in MetricsEngine; throttle only the overlay's UI rendering.
+                    val fpsHistory by metricsEngine.fpsHistory.collectAsStateWithLifecycle()
+                    val metricsState by produceState(
+                        initialValue = metricsEngine.metricsState.value,
+                        isCollapsed
+                    ) {
+                        while (true) {
+                            value = metricsEngine.metricsState.value
+                            delay(if (isCollapsed) 500L else 150L)
+                        }
+                    }
+                    // Keep the user's selected telemetry modules visible in every game mode.
+                    val displayedModules = enabledModules
                     OverlayContent(
                         mode = mode,
-                        enabledModules = enabledModules,
+                        enabledModules = displayedModules,
                         enabledModuleIcons = enabledModuleIcons,
                         cpuHotWarningEnabled = cpuHotWarningEnabled,
                         moduleOrder = moduleOrder,
@@ -129,11 +129,13 @@ class OverlayManager @Inject constructor(
                         borderColorIndex = borderColorIndex,
                         textColorIndex = textColorIndex,
                         metricsState = metricsState,
+                        fpsHistory = fpsHistory,
+                        isCollapsed = isCollapsed,
+                        onToggleCollapse = { _isOverlayCollapsed.value = !_isOverlayCollapsed.value },
                         onDrag = { dx, dy ->
                             windowParams?.let { p ->
                                 dragAccumulatorX += dx
                                 dragAccumulatorY += dy
-
                                 val moveX = dragAccumulatorX.toInt()
                                 val moveY = dragAccumulatorY.toInt()
 
@@ -157,6 +159,7 @@ class OverlayManager @Inject constructor(
                             dragAccumulatorX = 0f
                             dragAccumulatorY = 0f
                             windowParams?.let { p ->
+                                // Free positioning: persist exactly where the user released the HUD.
                                 val currentOrientation = context.resources.configuration.orientation
                                 val isCurrentLandscape = currentOrientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
                                 settingsRepository.setOverlayPosition(isCurrentLandscape, p.x, p.y)
@@ -164,8 +167,6 @@ class OverlayManager @Inject constructor(
                             }
                         },
                         onModeToggle = {
-                            // Long-press the overlay to cycle Compact → Minimal → Expanded → Compact
-                            // without leaving the game.
                             val modes = listOf("Compact", "Minimal", "Expanded")
                             val current = settingsRepository.overlayMode.value
                             val next = modes[(modes.indexOf(current) + 1) % modes.size]
@@ -184,8 +185,6 @@ class OverlayManager @Inject constructor(
         composeView?.setViewTreeLifecycleOwner(lifecycleOwner)
         composeView?.setViewTreeSavedStateRegistryOwner(lifecycleOwner)
         composeView?.setViewTreeViewModelStoreOwner(lifecycleOwner)
-        // Explicitly transparent so the window's RGBA_8888 pixel format can show through.
-        // Without this, the View default background can block alpha compositing on some ROMs.
         composeView?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
         
         composeView?.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
@@ -232,12 +231,16 @@ class OverlayManager @Inject constructor(
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                     WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                    WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
+                    WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) WindowManager.LayoutParams.FLAG_BLUR_BEHIND else 0,
             android.graphics.PixelFormat.RGBA_8888
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             x = if (savedX == -1) DEFAULT_OVERLAY_POSITION_X else savedX
             y = if (savedY == -1) DEFAULT_OVERLAY_POSITION_Y else savedY
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                blurBehindRadius = 42
+            }
         }
 
         try {
@@ -252,9 +255,50 @@ class OverlayManager @Inject constructor(
         }
     }
 
+    /**
+     * Temporarily removes only the WindowManager view. The ComposeView, service, metrics
+     * collection and sampling wake lock remain alive so restoring does not restart a session.
+     */
+    fun temporarilyHideOverlay() {
+        val view = composeView ?: return
+        if (_isTemporarilyHidden.value) return
+        try {
+            windowManager.removeView(view)
+            overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+            _isTemporarilyHidden.value = true
+            _isOverlayVisible.value = false
+            auditLogRepository.addLog("Overlay: Temporarily Hidden", "Sampling service remains active", LogStatus.INFO)
+        } catch (e: Exception) {
+            FrameXLog.e("Failed to temporarily hide overlay", e)
+        }
+    }
+
+    /** Reattaches the retained view without resetting metrics or the session timer. */
+    fun restoreTemporarilyHiddenOverlay() {
+        val view = composeView ?: return
+        if (!_isTemporarilyHidden.value) return
+        val params = windowParams ?: return
+        try {
+            windowManager.addView(view, params)
+            overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_START)
+            overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+            _isTemporarilyHidden.value = false
+            _isOverlayVisible.value = true
+            auditLogRepository.addLog("Overlay: Restored", "Existing sampling session retained", LogStatus.SUCCESS)
+        } catch (e: Exception) {
+            FrameXLog.e("Failed to restore temporarily hidden overlay", e)
+        }
+    }
+
     fun hideOverlay() {
         composeView?.let {
-            windowManager.removeView(it)
+            if (!_isTemporarilyHidden.value) {
+                try {
+                    windowManager.removeView(it)
+                } catch (e: IllegalArgumentException) {
+                    FrameXLog.w("Overlay view was already detached", e)
+                }
+            }
             overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
             composeView = null
             overlayLifecycleOwner = null
@@ -263,9 +307,54 @@ class OverlayManager @Inject constructor(
         dragAccumulatorX = 0f
         dragAccumulatorY = 0f
         _isOverlayVisible.value = false
+        _isTemporarilyHidden.value = false
         metricsEngine.setOverlayActive(false)
         auditLogRepository.addLog("Overlay: Hidden", "Overlay removed from WindowManager", LogStatus.INFO)
         metricsEngine.resetSessionTimer()
+    }
+
+    /** Moves the live overlay to a screen corner and persists the current orientation position. */
+    fun moveToCorner(corner: String) {
+        val screen = getScreenSize()
+        val view = composeView
+        val params = windowParams
+        val width = view?.width?.takeIf { it > 0 } ?: 1
+        val height = view?.height?.takeIf { it > 0 } ?: 1
+        val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val x = if (corner.endsWith("right")) (screen.x - width).coerceAtLeast(0) else 0
+        val y = if (corner.startsWith("bottom")) (screen.y - height).coerceAtLeast(0) else 0
+        params?.let { it.x = x; it.y = y }
+        if (view != null && params != null && !_isTemporarilyHidden.value) {
+            try {
+                windowManager.updateViewLayout(view, params)
+            } catch (e: Exception) {
+                FrameXLog.e("Failed to move overlay to corner", e)
+            }
+        }
+        settingsRepository.setOverlayPosition(landscape, x, y)
+    }
+
+    /** Restores the original per-orientation default position. */
+    fun resetOverlayPosition() {
+        val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val x = if (landscape) 40 else 20
+        val y = if (landscape) 40 else 100
+        val screen = getScreenSize()
+        val view = composeView
+        val params = windowParams
+        val width = view?.width?.takeIf { it > 0 } ?: 1
+        val height = view?.height?.takeIf { it > 0 } ?: 1
+        val targetX = x.coerceIn(0, (screen.x - width).coerceAtLeast(0))
+        val targetY = y.coerceIn(0, (screen.y - height).coerceAtLeast(0))
+        params?.let { it.x = targetX; it.y = targetY }
+        if (view != null && params != null && !_isTemporarilyHidden.value) {
+            try {
+                windowManager.updateViewLayout(view, params)
+            } catch (e: Exception) {
+                FrameXLog.e("Failed to reset overlay position", e)
+            }
+        }
+        settingsRepository.setOverlayPosition(landscape, targetX, targetY)
     }
 
     fun handleOrientationChange(orientation: Int) {
@@ -290,11 +379,13 @@ class OverlayManager @Inject constructor(
             windowParams?.let { params ->
                 params.x = targetX
                 params.y = targetY
-                composeView?.let { view ->
-                    try {
-                        windowManager.updateViewLayout(view, params)
-                    } catch (e: Exception) {
-                        com.framex.app.utils.FrameXLog.e("Failed to update window layout on orientation change", e)
+                if (!_isTemporarilyHidden.value) {
+                    composeView?.let { view ->
+                        try {
+                            windowManager.updateViewLayout(view, params)
+                        } catch (e: Exception) {
+                            com.framex.app.utils.FrameXLog.e("Failed to update window layout on orientation change", e)
+                        }
                     }
                 }
             }
@@ -338,6 +429,9 @@ fun OverlayContent(
     borderColorIndex: Int = 0,
     textColorIndex: Int = 0,
     metricsState: com.framex.app.metrics.MetricsState,
+    fpsHistory: List<Int> = emptyList(),
+    isCollapsed: Boolean = false,
+    onToggleCollapse: () -> Unit = {},
     onDrag: (Float, Float) -> Unit,
     onDragEnd: () -> Unit = {},
     onModeToggle: () -> Unit = {}
@@ -358,9 +452,15 @@ fun OverlayContent(
         borderColorIndex = borderColorIndex,
         textColorIndex = textColorIndex,
         metricsState = metricsState,
+        fpsHistory = fpsHistory,
+        isCollapsed = isCollapsed,
         modifier = Modifier
             .pointerInput(Unit) {
                 detectTapGestures(
+                    onTap = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onToggleCollapse()
+                    },
                     onLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         onModeToggle()
@@ -377,27 +477,4 @@ fun OverlayContent(
                 }
             }
     )
-}
-
-private class OverlayLifecycleOwner : SavedStateRegistryOwner, ViewModelStoreOwner {
-    private val lifecycleRegistry = LifecycleRegistry(this)
-    private val savedStateRegistryController = SavedStateRegistryController.create(this)
-    private val store = ViewModelStore()
-
-    override val savedStateRegistry: SavedStateRegistry
-        get() = savedStateRegistryController.savedStateRegistry
-
-    override val viewModelStore: ViewModelStore
-        get() = store
-
-    override val lifecycle: Lifecycle
-        get() = lifecycleRegistry
-
-    fun handleLifecycleEvent(event: Lifecycle.Event) {
-        lifecycleRegistry.handleLifecycleEvent(event)
-    }
-
-    fun performRestore(savedState: Bundle?) {
-        savedStateRegistryController.performRestore(savedState)
-    }
 }
