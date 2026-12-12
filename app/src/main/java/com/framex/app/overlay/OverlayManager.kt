@@ -107,6 +107,7 @@ class OverlayManager @Inject constructor(
                     val bgColorIndex by settingsRepository.overlayBgColorIndex.collectAsStateWithLifecycle()
                     val borderColorIndex by settingsRepository.overlayBorderColorIndex.collectAsStateWithLifecycle()
                     val textColorIndex by settingsRepository.overlayTextColorIndex.collectAsStateWithLifecycle()
+                    val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
                     // Keep sampling untouched in MetricsEngine; throttle only the overlay's UI rendering.
                     val metricsState by produceState(
                         initialValue = metricsEngine.metricsState.value,
@@ -117,7 +118,6 @@ class OverlayManager @Inject constructor(
                             delay(if (isCollapsed) 500L else 150L)
                         }
                     }
-                    val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
                     val isGamingModeActive by settingsRepository.isGamingModeActiveFlow.collectAsStateWithLifecycle()
                     val displayedModules = if (isGamingModeActive) setOf("fps", "cpu", "temp") else enabledModules
                     OverlayContent(
