@@ -1,6 +1,7 @@
 package com.framex.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -97,6 +98,7 @@ fun OverlayPreviewContent(
         cpuHotWarningEnabled = config.cpuHotWarningEnabled,
         isCollapsed = config.isCollapsed,
         metricsState = metricsState,
+        fpsHistory = fpsHistory,
         modifier = modifier
     )
 }
@@ -119,6 +121,7 @@ fun OverlayPreviewContent(
     enabledModuleIcons: Set<String> = emptySet(),
     cpuHotWarningEnabled: Boolean = true,
     metricsState: MetricsState? = null,
+    fpsHistory: List<Int> = emptyList(),
     isCollapsed: Boolean = false
 ) {
     val activeList = remember(
@@ -183,6 +186,7 @@ fun OverlayPreviewContent(
         modifier = modifier
             .shadow(22.dp, RoundedCornerShape(20.dp), clip = false)
             .clip(RoundedCornerShape(20.dp))
+            .animateContentSize(animationSpec = tween(360, easing = FastOutSlowInEasing))
             .background(glassBackground)
             .background(glassHighlight)
             .padding(if (isCollapsed || mode == "Minimal") (6 * textScale).dp else (10 * textScale).dp)
@@ -207,6 +211,12 @@ fun OverlayPreviewContent(
                         modifier = Modifier.widthIn(min = (130 * textScale).dp, max = (200 * textScale).dp),
                         verticalArrangement = Arrangement.spacedBy((6 * textScale).dp)
                     ) {
+                        if ("fps" in enabledModules && fpsHistory.size > 1) {
+                            FpsHistorySparkline(
+                                values = fpsHistory,
+                                modifier = Modifier.fillMaxWidth().height((30 * textScale).dp)
+                            )
+                        }
                         activeList.forEach { item ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
