@@ -45,6 +45,7 @@ import com.framex.app.metrics.metricValueFor
 import com.framex.app.metrics.resolveMetricModuleOrder
 import com.framex.app.ui.theme.FrameXTheme
 import com.framex.app.gaming.LogStatus
+import com.framex.app.gaming.GamingModeEngine
 import com.framex.app.gaming.SystemAuditLogRepository
 import com.framex.app.utils.FrameXLog
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -118,10 +119,12 @@ class OverlayManager @Inject constructor(
                     val textColorIndex by settingsRepository.overlayTextColorIndex.collectAsStateWithLifecycle()
                     val metricsState by metricsEngine.metricsState.collectAsStateWithLifecycle()
                     val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
+                    val isGamingModeActive by settingsRepository.isGamingModeActiveFlow.collectAsStateWithLifecycle()
+                    val displayedModules = if (isGamingModeActive) enabledModules.intersect(setOf("fps", "cpu", "temp")) else enabledModules
                     
                     OverlayContent(
                         mode = mode,
-                        enabledModules = enabledModules,
+                        enabledModules = displayedModules,
                         enabledModuleIcons = enabledModuleIcons,
                         cpuHotWarningEnabled = cpuHotWarningEnabled,
                         moduleOrder = moduleOrder,
