@@ -1,6 +1,4 @@
 pluginManagement {
-        }
-    }
     repositories {
         google()
         mavenCentral()
