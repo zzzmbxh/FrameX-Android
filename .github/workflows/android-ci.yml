@@ -18,10 +18,10 @@ jobs:
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -40,9 +40,11 @@ jobs:
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
-          ET.parse("app/src/main/res/values/strings.xml")
-          ET.parse("app/src/main/AndroidManifest.xml")
-          print("Android XML resources are well-formed.")
+          from pathlib import Path
+          files = list(Path("app/src/main").rglob("*.xml"))
+          for path in files:
+              ET.parse(path)
+          print(f"Validated {len(files)} Android XML files.")
           PY
 
       - name: Run unit tests, lint and debug build
