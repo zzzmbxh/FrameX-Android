@@ -170,7 +170,7 @@ class OverlayManager @Inject constructor(
                                 // Snap to the nearest horizontal edge after the user finishes dragging.
                                 val screenSize = getScreenSize()
                                 val viewWidth = composeView?.width ?: 0
-                                if (viewWidth > 0) {
+                                if (viewWidth > 0 && settingsRepository.overlayEdgeSnapEnabled.value) {
                                     val rightEdgeX = (screenSize.x - viewWidth).coerceAtLeast(0)
                                     p.x = if (p.x + viewWidth / 2 < screenSize.x / 2) 0 else rightEdgeX
                                     composeView?.let { view ->
