@@ -321,42 +321,46 @@ class OverlayManager @Inject constructor(
 
     /** Moves the live overlay to a screen corner and persists the current orientation position. */
     fun moveToCorner(corner: String) {
-        val params = windowParams ?: return
-        val view = composeView ?: return
         val screen = getScreenSize()
-        val width = view.width.takeIf { it > 0 } ?: 1
-        val height = view.height.takeIf { it > 0 } ?: 1
-        val right = (screen.x - width).coerceAtLeast(0)
-        val bottom = (screen.y - height).coerceAtLeast(0)
-        params.x = if (corner.endsWith("right")) right else 0
-        params.y = if (corner.startsWith("bottom")) bottom else 0
-        try {
-            if (!_isTemporarilyHidden.value) windowManager.updateViewLayout(view, params)
-            val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            settingsRepository.setOverlayPosition(landscape, params.x, params.y)
-        } catch (e: Exception) {
-            FrameXLog.e("Failed to move overlay to corner", e)
+        val view = composeView
+        val params = windowParams
+        val width = view?.width?.takeIf { it > 0 } ?: 1
+        val height = view?.height?.takeIf { it > 0 } ?: 1
+        val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        val x = if (corner.endsWith("right")) (screen.x - width).coerceAtLeast(0) else 0
+        val y = if (corner.startsWith("bottom")) (screen.y - height).coerceAtLeast(0) else 0
+        params?.let { it.x = x; it.y = y }
+        if (view != null && params != null && !_isTemporarilyHidden.value) {
+            try {
+                windowManager.updateViewLayout(view, params)
+            } catch (e: Exception) {
+                FrameXLog.e("Failed to move overlay to corner", e)
+            }
         }
+        settingsRepository.setOverlayPosition(landscape, x, y)
     }
 
     /** Restores the original per-orientation default position. */
     fun resetOverlayPosition() {
-        val params = windowParams ?: return
-        val view = composeView ?: return
         val landscape = context.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
         val x = if (landscape) 40 else 20
         val y = if (landscape) 40 else 100
         val screen = getScreenSize()
-        val width = view.width.takeIf { it > 0 } ?: 1
-        val height = view.height.takeIf { it > 0 } ?: 1
-        params.x = x.coerceIn(0, (screen.x - width).coerceAtLeast(0))
-        params.y = y.coerceIn(0, (screen.y - height).coerceAtLeast(0))
-        try {
-            if (!_isTemporarilyHidden.value) windowManager.updateViewLayout(view, params)
-            settingsRepository.setOverlayPosition(landscape, params.x, params.y)
-        } catch (e: Exception) {
-            FrameXLog.e("Failed to reset overlay position", e)
+        val view = composeView
+        val params = windowParams
+        val width = view?.width?.takeIf { it > 0 } ?: 1
+        val height = view?.height?.takeIf { it > 0 } ?: 1
+        val targetX = x.coerceIn(0, (screen.x - width).coerceAtLeast(0))
+        val targetY = y.coerceIn(0, (screen.y - height).coerceAtLeast(0))
+        params?.let { it.x = targetX; it.y = targetY }
+        if (view != null && params != null && !_isTemporarilyHidden.value) {
+            try {
+                windowManager.updateViewLayout(view, params)
+            } catch (e: Exception) {
+                FrameXLog.e("Failed to reset overlay position", e)
+            }
         }
+        settingsRepository.setOverlayPosition(landscape, targetX, targetY)
     }
 
     fun handleOrientationChange(orientation: Int) {
