@@ -11,4 +11,11 @@
     <string name="overlay_position_bottom_right">右下角</string>
     <string name="overlay_position_reset">恢复默认位置</string>
     <string name="overlay_interaction_section_title">交互与智能</string>
+    <string name="app_name">FrameX</string>
+    <string name="dashboard_title">FrameX</string>
+    <string name="session_logs_title">会话日志</string>
+    <string name="thermal_card_jank_rate">卡顿率</string>
+    <string name="thermal_live_telemetry">实时遥测</string>
+    <string name="thermal_export_chooser">分享会话日志</string>
+    <string name="gaming_notif_title_active">游戏模式已启用</string>
 </resources>
