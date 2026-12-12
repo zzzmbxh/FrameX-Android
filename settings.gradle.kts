@@ -1,10 +1,4 @@
 pluginManagement {
-    // Resolve Hilt directly from its published Gradle plugin artifact.
-    resolutionStrategy {
-        eachPlugin {
-            if (requested.id.id == "com.google.dagger.hilt.android") {
-                useModule("com.google.dagger:hilt-android-gradle-plugin:${requested.version}")
-            }
         }
     }
     repositories {
