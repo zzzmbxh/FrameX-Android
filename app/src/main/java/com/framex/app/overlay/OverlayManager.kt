@@ -74,6 +74,8 @@ class OverlayManager @Inject constructor(
     // receiver observes this to decide which action set to render (Start vs Stop).
     private val _isOverlayVisible = MutableStateFlow(false)
     val isOverlayVisible: StateFlow<Boolean> = _isOverlayVisible.asStateFlow()
+    private val _isTemporarilyHidden = MutableStateFlow(false)
+    val isTemporarilyHidden: StateFlow<Boolean> = _isTemporarilyHidden.asStateFlow()
 
     fun onScreenOff() {
         overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
@@ -88,7 +90,8 @@ class OverlayManager @Inject constructor(
     fun showOverlay() {
         FrameXLog.d("Attempting to show overlay...")
         if (composeView != null) {
-            FrameXLog.d("Overlay already exists, returning.")
+            if (_isTemporarilyHidden.value) restoreTemporarilyHiddenOverlay()
+            else FrameXLog.d("Overlay already exists, returning.")
             return
         }
 
@@ -270,6 +273,42 @@ class OverlayManager @Inject constructor(
         }
     }
 
+
+    /**
+     * Temporarily removes only the WindowManager view. The ComposeView, service, metrics
+     * collection and sampling wake lock remain alive so restoring does not restart a session.
+     */
+    fun temporarilyHideOverlay() {
+        val view = composeView ?: return
+        if (_isTemporarilyHidden.value) return
+        try {
+            windowManager.removeView(view)
+            overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+            _isTemporarilyHidden.value = true
+            _isOverlayVisible.value = false
+            auditLogRepository.addLog("Overlay: Temporarily Hidden", "Sampling service remains active", LogStatus.INFO)
+        } catch (e: Exception) {
+            FrameXLog.e("Failed to temporarily hide overlay", e)
+        }
+    }
+
+    /** Reattaches the retained view without resetting metrics or the session timer. */
+    fun restoreTemporarilyHiddenOverlay() {
+        val view = composeView ?: return
+        if (!_isTemporarilyHidden.value) return
+        val params = windowParams ?: return
+        try {
+            windowManager.addView(view, params)
+            overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_START)
+            overlayLifecycleOwner?.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+            _isTemporarilyHidden.value = false
+            _isOverlayVisible.value = true
+            auditLogRepository.addLog("Overlay: Restored", "Existing sampling session retained", LogStatus.SUCCESS)
+        } catch (e: Exception) {
+            FrameXLog.e("Failed to restore temporarily hidden overlay", e)
+        }
+    }
+
     fun hideOverlay() {
         composeView?.let {
             windowManager.removeView(it)
@@ -281,6 +320,7 @@ class OverlayManager @Inject constructor(
         dragAccumulatorX = 0f
         dragAccumulatorY = 0f
         _isOverlayVisible.value = false
+        _isTemporarilyHidden.value = false
         metricsEngine.setOverlayActive(false)
         auditLogRepository.addLog("Overlay: Hidden", "Overlay removed from WindowManager", LogStatus.INFO)
         metricsEngine.resetSessionTimer()
