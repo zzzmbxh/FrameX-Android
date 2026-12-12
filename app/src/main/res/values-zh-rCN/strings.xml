@@ -364,4 +364,26 @@
     <string name="update_cancel_download">取消下载</string>
     <string name="update_download_install">下载并安装</string>
     <string name="update_remind_later">稍后提醒</string>
+    <!-- Legal dialog localization -->
+    <string name="legal_open_source_title">开源许可</string>
+    <string name="legal_open_source_subtitle">第三方库及其许可证</string>
+    <string name="legal_privacy_title">隐私政策</string>
+    <string name="legal_privacy_subtitle">我们如何处理你的数据</string>
+    <string name="legal_terms_title">服务条款</string>
+    <string name="legal_terms_subtitle">使用条款与条件</string>
+    <string name="legal_licenses_intro">FrameX 基于开源技术构建，主要使用的第三方库和框架包括：</string>
+    <string name="legal_privacy_zero_title">零数据收集</string>
+    <string name="legal_privacy_zero_body">FrameX 不会收集、记录、传输或变现任何个人信息、位置数据或设备分析数据。</string>
+    <string name="legal_privacy_local_title">100% 本地设备存储</string>
+    <string name="legal_privacy_local_body">你的悬浮窗位置、外观偏好和游戏白名单均仅保存在设备本地的 DataStore 中。</string>
+    <string name="legal_privacy_telemetry_title">硬件与特权遥测</string>
+    <string name="legal_privacy_telemetry_body">系统权限和 Shizuku Binder 访问仅用于在游戏运行期间查询实时 FPS、CPU/GPU 频率及温度指标。</string>
+    <string name="legal_terms_as_is_title">按原样提供的开源工具</string>
+    <string name="legal_terms_as_is_body">FrameX 根据 Apache License 2.0 以“按原样”方式提供。用户可完全控制硬件优化开关。</string>
+    <string name="legal_terms_privileged_title">特权访问免责声明</string>
+    <string name="legal_terms_privileged_body">高级调校功能通过特权 ADB/Shizuku API 运行。FrameX 包含原子化基线恢复机制，可在会话结束时还原所有已修改的系统设置。</string>
+    <string name="legal_terms_oem_title">设备厂商兼容性</string>
+    <string name="legal_terms_oem_body">厂商级覆盖设置会经过针对品牌的诊断检查，以避免在敏感硬件配置上应用未经验证的设置。</string>
+    <string name="legal_close">关闭</string>
+    <string name="legal_view_web">查看网页</string>
 </resources>
