@@ -67,6 +67,7 @@ class OverlayManager @Inject constructor(
     private var windowParams: WindowManager.LayoutParams? = null
     private var dragAccumulatorX = 0f
     private var dragAccumulatorY = 0f
+    private val _isOverlayCollapsed = MutableStateFlow(false)
 
     // Single source of truth for "is the overlay currently drawn on screen", independent of
     // whether OverlayService/its foreground notification is alive. The notification action
@@ -113,6 +114,7 @@ class OverlayManager @Inject constructor(
                     val borderColorIndex by settingsRepository.overlayBorderColorIndex.collectAsStateWithLifecycle()
                     val textColorIndex by settingsRepository.overlayTextColorIndex.collectAsStateWithLifecycle()
                     val metricsState by metricsEngine.metricsState.collectAsStateWithLifecycle()
+                    val isCollapsed by _isOverlayCollapsed.collectAsStateWithLifecycle()
                     
                     OverlayContent(
                         mode = mode,
@@ -129,6 +131,8 @@ class OverlayManager @Inject constructor(
                         borderColorIndex = borderColorIndex,
                         textColorIndex = textColorIndex,
                         metricsState = metricsState,
+                        isCollapsed = isCollapsed,
+                        onToggleCollapse = { _isOverlayCollapsed.value = !_isOverlayCollapsed.value },
                         onDrag = { dx, dy ->
                             windowParams?.let { p ->
                                 dragAccumulatorX += dx
@@ -352,6 +356,8 @@ fun OverlayContent(
     borderColorIndex: Int = 0,
     textColorIndex: Int = 0,
     metricsState: com.framex.app.metrics.MetricsState,
+    isCollapsed: Boolean = false,
+    onToggleCollapse: () -> Unit = {},
     onDrag: (Float, Float) -> Unit,
     onDragEnd: () -> Unit = {},
     onModeToggle: () -> Unit = {}
@@ -372,9 +378,11 @@ fun OverlayContent(
         borderColorIndex = borderColorIndex,
         textColorIndex = textColorIndex,
         metricsState = metricsState,
+        isCollapsed = isCollapsed,
         modifier = Modifier
             .pointerInput(Unit) {
                 detectTapGestures(
+                    onTap = { onToggleCollapse() },
                     onLongPress = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         onModeToggle()
