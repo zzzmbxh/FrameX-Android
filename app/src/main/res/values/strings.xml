@@ -459,4 +459,10 @@
     <string name="game_launcher_add_first">Add Your First Game</string>
     <string name="game_launcher_configure">Configure</string>
     <string name="game_launcher_remove">Remove %1$s</string>
+    <string name="update_callout_important">IMPORTANT</string>
+    <string name="update_callout_warning">WARNING</string>
+    <string name="update_callout_caution">CAUTION</string>
+    <string name="update_callout_note">NOTE</string>
+    <string name="update_callout_info">INFO</string>
+    <string name="update_callout_tip">TIP</string>
 </resources>
