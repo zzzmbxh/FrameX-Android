@@ -43,7 +43,8 @@ data class OverlayDisplayConfig(
     val borderColorIndex: Int = 0,
     val textColorIndex: Int = 0,
     val enabledModuleIcons: Set<String> = emptySet(),
-    val cpuHotWarningEnabled: Boolean = true
+    val cpuHotWarningEnabled: Boolean = true,
+    val isCollapsed: Boolean = false
 )
 
 private data class MetricRenderItem(
@@ -77,6 +78,7 @@ fun OverlayPreviewContent(
         textColorIndex = config.textColorIndex,
         enabledModuleIcons = config.enabledModuleIcons,
         cpuHotWarningEnabled = config.cpuHotWarningEnabled,
+        isCollapsed = config.isCollapsed,
         metricsState = metricsState,
         modifier = modifier
     )
@@ -99,7 +101,8 @@ fun OverlayPreviewContent(
     textColorIndex: Int = 0,
     enabledModuleIcons: Set<String> = emptySet(),
     cpuHotWarningEnabled: Boolean = true,
-    metricsState: MetricsState? = null
+    metricsState: MetricsState? = null,
+    isCollapsed: Boolean = false
 ) {
     val activeList = remember(
         moduleOrder,
@@ -109,7 +112,7 @@ fun OverlayPreviewContent(
         enabledModuleIcons
     ) {
         resolveMetricModuleOrder(moduleOrder)
-            .filter { enabledModules.contains(it.storageKey) }
+            .filter { enabledModules.contains(it.storageKey) && (!isCollapsed || it.storageKey == "fps") }
             .map { id ->
                 val info = METRIC_MODULE_REGISTRY.getValue(id)
                 val icon = resolveModuleIcon(id, metricsState)
@@ -172,7 +175,7 @@ fun OverlayPreviewContent(
         if (activeList.isEmpty()) {
             EmptyModulesText(textScale, fontFamily)
         } else {
-            when (mode) {
+            when (if (isCollapsed) "Minimal" else mode) {
                 "Expanded" -> {
                     Column(
                         modifier = Modifier.widthIn(min = (130 * textScale).dp, max = (200 * textScale).dp),
