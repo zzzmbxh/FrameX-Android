@@ -409,4 +409,12 @@
     <string name="thermal_session_studio_overview">会话工作室与概览</string>
     <string name="thermal_telemetry_timelines">性能数据时间线</string>
     <string name="thermal_live_hardware_sensors">实时硬件传感器</string>
+    <!-- Recorded metric labels -->
+    <string name="metric_fps_stability">帧率与稳定性</string>
+    <string name="metric_frame_time">帧时间（毫秒）</string>
+    <string name="metric_temperatures">温度（°C）</string>
+    <string name="metric_cpu_usage">CPU 使用率（%）</string>
+    <string name="metric_cpu_frequency">CPU 频率（MHz）</string>
+    <string name="metric_power_battery">功耗（W）与电量</string>
+    <string name="metric_ram_usage">内存使用量（GB）</string>
 </resources>
